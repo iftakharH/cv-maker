@@ -1,31 +1,16 @@
+import { useId } from "react";
 import SectionEditor from "./SectionEditor.jsx";
 import CustomSectionsEditor from "./CustomSectionsEditor.jsx";
-
-const inputClass =
-  "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-800";
-
-const makeId = () =>
-  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : `id-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+import { computeLevels } from "../utils/sectionLevel.js";
+import Icon from "./Icon.jsx";
 
 const EXPERIENCE_FIELDS = [
-  {
-    name: "role",
-    label: "Job Title",
-    placeholder: "Software Engineer",
-    span: 2,
-  },
+  { name: "role", label: "Job Title", placeholder: "Software Engineer", span: 2 },
   { name: "company", label: "Company", placeholder: "Acme Corp", span: 1 },
   { name: "location", label: "Location", placeholder: "Berlin, Germany", span: 1 },
   { name: "start", label: "Start Date", placeholder: "Jan 2022", span: 1 },
   { name: "end", label: "End Date", placeholder: "Mar 2024", span: 1 },
-  {
-    name: "current",
-    label: "I currently work here",
-    type: "checkbox",
-    span: 2,
-  },
+  { name: "current", label: "I currently work here", type: "checkbox", span: 2 },
   {
     name: "bullets",
     label: "Key Achievements (one bullet per line)",
@@ -48,12 +33,7 @@ const PROJECT_FIELDS = [
     placeholder: "React, Node.js, PostgreSQL",
     span: 2,
   },
-  {
-    name: "link",
-    label: "Link (optional)",
-    placeholder: "github.com/you/project",
-    span: 1,
-  },
+  { name: "link", label: "Link (optional)", placeholder: "github.com/you/project", span: 1 },
   { name: "date", label: "Date", placeholder: "2024", span: 1 },
   {
     name: "description",
@@ -83,7 +63,7 @@ const VOLUNTEER_FIELDS = [
   },
   {
     name: "bullets",
-    label: "Key contributions (one bullet per line)",
+    label: "Key Contributions (one bullet per line)",
     type: "textarea",
     placeholder: "Organized weekly food distribution for 300 families\nTrained and scheduled a team of 20 volunteers",
     span: 2,
@@ -114,6 +94,16 @@ const EDUCATION_FIELDS = [
   },
 ];
 
+const LANGUAGE_FIELDS = [
+  { name: "name", label: "Language", placeholder: "English", span: 1 },
+  {
+    name: "proficiency",
+    label: "Proficiency",
+    placeholder: "Native / C2 / Professional",
+    span: 1,
+  },
+];
+
 const CERTIFICATION_FIELDS = [
   {
     name: "name",
@@ -130,16 +120,6 @@ const CERTIFICATION_FIELDS = [
   { name: "year", label: "Year", placeholder: "2024", span: 1 },
 ];
 
-const LANGUAGE_FIELDS = [
-  { name: "name", label: "Language", placeholder: "English", span: 1 },
-  {
-    name: "proficiency",
-    label: "Proficiency",
-    placeholder: "Native / C2 / Professional",
-    span: 1,
-  },
-];
-
 const AWARD_FIELDS = [
   {
     name: "name",
@@ -151,216 +131,196 @@ const AWARD_FIELDS = [
   { name: "year", label: "Year", placeholder: "2024", span: 1 },
 ];
 
-const createExperience = () => ({
-  id: makeId(),
-  role: "",
-  company: "",
-  location: "",
-  start: "",
-  end: "",
-  current: false,
-  bullets: "",
-});
+const createExperience = () => ({ ...blankEntry(), role: "", company: "", location: "", start: "", end: "", current: false, bullets: "" });
+const createProject = () => ({ ...blankEntry(), name: "", tech: "", link: "", date: "", description: "" });
+const createVolunteer = () => ({ ...blankEntry(), role: "", organization: "", location: "", start: "", end: "", current: false, bullets: "" });
+const createEducation = () => ({ ...blankEntry(), degree: "", school: "", location: "", start: "", end: "", details: "" });
+const createLanguage = () => ({ ...blankEntry(), name: "", proficiency: "" });
+const createCertification = () => ({ ...blankEntry(), name: "", issuer: "", year: "" });
+const createAward = () => ({ ...blankEntry(), name: "", issuer: "", year: "" });
 
-const createProject = () => ({
-  id: makeId(),
-  name: "",
-  tech: "",
-  link: "",
-  date: "",
-  description: "",
-});
+function blankEntry() {
+  return {
+    id: typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `id-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+  };
+}
 
-const createVolunteer = () => ({
-  id: makeId(),
-  role: "",
-  organization: "",
-  location: "",
-  start: "",
-  end: "",
-  current: false,
-  bullets: "",
-});
-
-const createEducation = () => ({
-  id: makeId(),
-  degree: "",
-  school: "",
-  location: "",
-  start: "",
-  end: "",
-  details: "",
-});
-
-const createCertification = () => ({
-  id: makeId(),
-  name: "",
-  issuer: "",
-  year: "",
-});
-
-const createLanguage = () => ({
-  id: makeId(),
-  name: "",
-  proficiency: "",
-});
-
-const createAward = () => ({
-  id: makeId(),
-  name: "",
-  issuer: "",
-  year: "",
-});
+function Plate({ num, accent, title, hint, level, hidden, onToggleHidden, children }) {
+  return (
+    <section
+      className={`plate ${level !== "empty" ? "has-data" : ""} ${hidden ? "is-hidden" : ""}`}
+      data-accent={accent}
+      style={hidden ? { opacity: 0.65 } : undefined}
+    >
+      <div className="phead">
+        <span className="pnum">{num}</span>
+        <h2 className="ptitle">{title}</h2>
+        <button
+          type="button"
+          onClick={onToggleHidden}
+          className={`eyebtn no-print ${hidden ? "hidden-sec" : ""}`}
+          title={hidden ? "Section is hidden from the resume — click to show it" : "Show this section on the resume"}
+          aria-label={hidden ? `Show ${title} section on the resume` : `Hide ${title} section from the resume`}
+          aria-pressed={hidden}
+        >
+          <Icon name="eyeOpen" className="eye-open" size={14} />
+          <Icon name="eyeClosed" className="eye-closed" size={14} />
+        </button>
+        <span className="pstate">
+          <span
+            key={level}
+            className={`stamp ${level === "complete" ? "complete just" : level === "partial" ? "partial" : ""}`}
+          >
+            {level.toUpperCase()}
+          </span>
+          <span
+            className={`fx ${
+              level === "complete"
+                ? "fx-solid"
+                : level === "partial"
+                  ? "fx-hatch"
+                  : "fx-dot"
+            }`}
+          />
+        </span>
+      </div>
+      {hint && <p className="phint">{hint}</p>}
+      {children}
+    </section>
+  );
+}
 
 function TextField({ label, value, onChange, placeholder }) {
+  const id = useId();
   return (
-    <label className="block">
-      <span className="mb-1 block text-sm font-medium text-gray-700">{label}</span>
+    <div className="fld">
+      <label htmlFor={id}>{label}</label>
       <input
+        id={id}
         type="text"
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className={inputClass}
+        className="inp"
       />
-    </label>
-  );
-}
-
-function FormSection({ title, hint, children }) {
-  return (
-    <section className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
-      <h2 className="text-base font-semibold text-gray-900">{title}</h2>
-      {hint && <p className="mt-0.5 text-xs text-gray-500">{hint}</p>}
-      <div className="mt-4">{children}</div>
-    </section>
+    </div>
   );
 }
 
 export default function ResumeForm({ resume, onChange }) {
   const contact = resume.contact || {};
-  const experience = resume.experience || [];
-  const projects = resume.projects || [];
-  const volunteer = resume.volunteer || [];
-  const education = resume.education || [];
-  const languages = resume.languages || [];
-  const certifications = resume.certifications || [];
-  const awards = resume.awards || [];
-  const customSections = resume.customSections || [];
-  const skillsString = String(resume.skills || "");
-  const summary = String(resume.summary || "");
+  const design = resume.design || { hiddenSections: [] };
+  const hidden = new Set(design.hiddenSections || []);
+  const isEuropass = design.template === "europass";
+  const hint = (standard, europass) =>
+    isEuropass && europass ? `${standard} ${europass}` : standard;
+  const levels = computeLevels(resume, hidden);
+  const summaryId = useId();
 
   const setField = (patch) => onChange({ ...resume, ...patch });
   const setContactField = (name, value) =>
     onChange({ ...resume, contact: { ...contact, [name]: value } });
 
-  const skillTags = skillsString
+  const toggleHidden = (key) => {
+    const next = new Set(design.hiddenSections || []);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setField({ design: { ...design, hiddenSections: [...next] } });
+  };
+
+  const skillTags = String(resume.skills || "")
     .split(",")
     .map((tag) => tag.trim())
     .filter(Boolean);
 
   return (
-    <div className="space-y-6">
-      <FormSection
-        title="Contact Info"
-        hint="ATS parsers scan this block first — name, email and phone matter most."
-      >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <TextField
-            label="Full Name"
-            value={contact.fullName || ""}
+    <div className="plates">
+      <Plate num="01" accent="0" title="Contact Info" level={levels.contact}
+        hidden={hidden.has("contact")} onToggleHidden={() => toggleHidden("contact")}
+        hint="Name, email and phone are what ATS parsers scan first.">
+        <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+          <TextField label="Full Name" value={contact.fullName || ""}
             onChange={(e) => setContactField("fullName", e.target.value)}
-            placeholder="Jane Doe"
-          />
-          <TextField
-            label="Professional Title"
-            value={contact.title || ""}
+            placeholder="Jane Doe" />
+          <TextField label="Professional Title" value={contact.title || ""}
             onChange={(e) => setContactField("title", e.target.value)}
-            placeholder="Senior Software Engineer"
-          />
-          <TextField
-            label="Email"
-            value={contact.email || ""}
+            placeholder="Senior Software Engineer" />
+          <TextField label="Email" value={contact.email || ""}
             onChange={(e) => setContactField("email", e.target.value)}
-            placeholder="jane.doe@email.com"
-          />
-          <TextField
-            label="Phone"
-            value={contact.phone || ""}
+            placeholder="jane.doe@email.com" />
+          <TextField label="Phone" value={contact.phone || ""}
             onChange={(e) => setContactField("phone", e.target.value)}
-            placeholder="+49 151 23456789"
-          />
-          <TextField
-            label="Location"
-            value={contact.location || ""}
+            placeholder="+1 415 555 0199" />
+          <TextField label="Location" value={contact.location || ""}
             onChange={(e) => setContactField("location", e.target.value)}
-            placeholder="Berlin, Germany"
-          />
-          <TextField
-            label="LinkedIn (optional)"
-            value={contact.linkedin || ""}
+            placeholder="San Francisco, CA" />
+          <TextField label="LinkedIn (optional)" value={contact.linkedin || ""}
             onChange={(e) => setContactField("linkedin", e.target.value)}
-            placeholder="linkedin.com/in/janedoe"
-          />
-          <TextField
-            label="Website / Portfolio (optional)"
-            value={contact.website || ""}
+            placeholder="linkedin.com/in/janedoe" />
+          <TextField label="Website / Portfolio (optional)" value={contact.website || ""}
             onChange={(e) => setContactField("website", e.target.value)}
-            placeholder="janedoe.dev"
-          />
+            placeholder="janedoe.dev" />
         </div>
-      </FormSection>
+      </Plate>
 
-      <FormSection
-        title="Summary"
-        hint="2–3 sentences: who you are, your strongest skills, and what you're aiming for."
-      >
+      <Plate num="02" accent="1" title="Summary" level={levels.summary}
+        hidden={hidden.has("summary")} onToggleHidden={() => toggleHidden("summary")}
+        hint={hint(
+          "2–3 sentences: who you are, your strongest skills, what you're aiming for.",
+          "Europass prints this under “About You”."
+        )}>
         <textarea
+          id={summaryId}
           rows={4}
-          value={summary}
+          value={String(resume.summary || "")}
           onChange={(e) => setField({ summary: e.target.value })}
-          placeholder="Software engineer with 6 years of experience building web applications. Specialised in React and Node.js, with a track record of shipping reliable products at scale. Looking to join a product-driven team."
-          className={inputClass}
+          placeholder="Software engineer with 6 years of experience building web applications. Specialised in React and Node.js, with a track record of shipping reliable products at scale."
+          aria-label="Professional summary"
+          className="inp"
         />
-      </FormSection>
+      </Plate>
 
-      <FormSection
-        title="Work Experience"
-        hint="Most recent first — reorder with the ↑ / ↓ buttons. Dates like “Jan 2022” parse best."
-      >
+      <Plate num="03" accent="2" title="Work Experience" level={levels.experience}
+        hidden={hidden.has("experience")} onToggleHidden={() => toggleHidden("experience")}
+        hint={hint(
+          "Most recent job first. Dates like “Mar 2022” parse best — start each bullet with an action verb.",
+          "Europass prints dates as MM/YYYY — “Mar 2022” converts automatically, or type 03/2022."
+        )}>
         <SectionEditor
           itemLabel="Position"
-          entries={experience}
+          entries={resume.experience || []}
           fields={EXPERIENCE_FIELDS}
           entryTitle={(e) =>
             [e.role, e.company].filter((v) => String(v || "").trim()).join(" — ")
           }
           createEntry={createExperience}
           onChange={(list) => setField({ experience: list })}
+          emptyHint="Add your most recent job: title, company, dates, and 2–4 achievement bullets with real numbers where you have them."
         />
-      </FormSection>
+      </Plate>
 
-      <FormSection
-        title="Projects"
-        hint="Show practical work, case studies, portfolios, research, or side projects relevant to the role."
-      >
+      <Plate num="04" accent="3" title="Projects" level={levels.projects}
+        hidden={hidden.has("projects")} onToggleHidden={() => toggleHidden("projects")}
+        hint="Side projects, portfolios, research — anything that proves the skills in practice.">
         <SectionEditor
           itemLabel="Project"
-          entries={projects}
+          entries={resume.projects || []}
           fields={PROJECT_FIELDS}
           entryTitle={(e) => String(e.name || "").trim()}
           createEntry={createProject}
           onChange={(list) => setField({ projects: list })}
+          emptyHint="Especially valuable for engineers, designers and career-switchers: one strong project with a link beats a paragraph of claims."
         />
-      </FormSection>
+      </Plate>
 
-      <FormSection
-        title="Volunteer Experience"
-        hint="Include community, nonprofit, leadership, or professional association work."
-      >
+      <Plate num="05" accent="4" title="Volunteer Experience" level={levels.volunteer}
+        hidden={hidden.has("volunteer")} onToggleHidden={() => toggleHidden("volunteer")}
+        hint="Community, nonprofit, or association work — same structure as a job.">
         <SectionEditor
           itemLabel="Volunteer Role"
-          entries={volunteer}
+          entries={resume.volunteer || []}
           fields={VOLUNTEER_FIELDS}
           entryTitle={(e) =>
             [e.role, e.organization]
@@ -369,101 +329,108 @@ export default function ResumeForm({ resume, onChange }) {
           }
           createEntry={createVolunteer}
           onChange={(list) => setField({ volunteer: list })}
+          emptyHint="Optional, but it shows initiative and values — worth adding if it is real."
         />
-      </FormSection>
+      </Plate>
 
-      <FormSection
-        title="Education"
-        hint="Most recent or highest first — reorder with the ↑ / ↓ buttons."
-      >
+      <Plate num="06" accent="0" title="Education" level={levels.education}
+        hidden={hidden.has("education")} onToggleHidden={() => toggleHidden("education")}
+        hint={hint(
+          "Most recent or highest first. Honours and coursework go in Details.",
+          "Europass prints dates as MM/YYYY — “Sep 2015” converts automatically."
+        )}>
         <SectionEditor
           itemLabel="Education"
-          entries={education}
+          entries={resume.education || []}
           fields={EDUCATION_FIELDS}
           entryTitle={(e) => String(e.degree || "").trim()}
           createEntry={createEducation}
           onChange={(list) => setField({ education: list })}
+          emptyHint="Degree or certificate, school, years — recent graduates can lead with this section."
         />
-      </FormSection>
+      </Plate>
 
-      <FormSection
-        title="Skills"
-        hint="Comma-separated — these become a clean list ATS parsers can read."
-      >
+      <Plate num="07" accent="1" title="Skills" level={levels.skills}
+        hidden={hidden.has("skills")} onToggleHidden={() => toggleHidden("skills")}
+        hint={hint(
+          "Comma-separated. These become one clean, parseable line.",
+          "Europass prints these under “Digital Skills” — tools, software and platforms."
+        )}>
         <input
           type="text"
-          value={skillsString}
+          value={String(resume.skills || "")}
           onChange={(e) => setField({ skills: e.target.value })}
           placeholder="JavaScript, React, SQL, Project Management, Agile"
-          className={inputClass}
+          aria-label="Skills, comma separated"
+          className="inp"
         />
         {skillTags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {skillTags.map((tag, i) => (
-              <span
-                key={`${tag}-${i}`}
-                className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700"
-              >
+              <span key={`${tag}-${i}`} className="chip">
                 {tag}
               </span>
             ))}
           </div>
         )}
-      </FormSection>
+      </Plate>
 
-      <FormSection
-        title="Languages"
-        hint="List languages and the proficiency level relevant to the job."
-      >
+      <Plate num="08" accent="2" title="Languages" level={levels.languages}
+        hidden={hidden.has("languages")} onToggleHidden={() => toggleHidden("languages")}
+        hint={hint(
+          "Language plus honest proficiency — recruiters and ATS both read this block.",
+          "Europass uses CEFR levels A1–C2 (e.g. “C1”). The first language prints as Mother tongue(s)."
+        )}>
         <SectionEditor
           itemLabel="Language"
           orderHint=""
-          entries={languages}
+          entries={resume.languages || []}
           fields={LANGUAGE_FIELDS}
           entryTitle={(e) => String(e.name || "").trim()}
           createEntry={createLanguage}
           onChange={(list) => setField({ languages: list })}
+          emptyHint="Skip if you only speak one language — an empty section never prints."
         />
-      </FormSection>
+      </Plate>
 
-      <FormSection
-        title="Certifications (optional)"
-        hint="Licenses and certificates — leave empty to hide the section."
-      >
+      <Plate num="09" accent="3" title="Certifications" level={levels.certifications}
+        hidden={hidden.has("certifications")} onToggleHidden={() => toggleHidden("certifications")}
+        hint="Licences and certificates with issuer and year.">
         <SectionEditor
           itemLabel="Certification"
-          entries={certifications}
+          orderHint=""
+          entries={resume.certifications || []}
           fields={CERTIFICATION_FIELDS}
           entryTitle={(e) => String(e.name || "").trim()}
           createEntry={createCertification}
           onChange={(list) => setField({ certifications: list })}
+          emptyHint="Optional — leave empty and the section never appears on the resume."
         />
-      </FormSection>
+      </Plate>
 
-      <FormSection
-        title="Awards & Honors (optional)"
-        hint="Recognition, scholarships, competitions, or notable achievements."
-      >
+      <Plate num="10" accent="4" title="Awards & Honors" level={levels.awards}
+        hidden={hidden.has("awards")} onToggleHidden={() => toggleHidden("awards")}
+        hint="Recognition, scholarships, competition results.">
         <SectionEditor
           itemLabel="Award"
           orderHint=""
-          entries={awards}
+          entries={resume.awards || []}
           fields={AWARD_FIELDS}
           entryTitle={(e) => String(e.name || "").trim()}
           createEntry={createAward}
           onChange={(list) => setField({ awards: list })}
+          emptyHint="Optional — include only awards a hiring manager can verify or care about."
         />
-      </FormSection>
+      </Plate>
 
-      <FormSection
-        title="Custom Sections"
-        hint="Add sections such as Publications, Interests, Memberships, Conferences, or anything specific to your field."
-      >
+      <Plate num="11" accent="0" title="Custom Sections" level={levels.custom}
+        hidden={hidden.has("custom")} onToggleHidden={() => toggleHidden("custom")}
+        hint="Anything your field expects that has no plate above.">
         <CustomSectionsEditor
-          sections={customSections}
+          sections={resume.customSections || []}
           onChange={(list) => setField({ customSections: list })}
         />
-      </FormSection>
+      </Plate>
     </div>
   );
 }

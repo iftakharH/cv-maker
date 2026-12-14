@@ -32,36 +32,43 @@ const skillTags = (value) =>
 /**
  * Converts the resume form state into a plain-text resume
  * formatted for pasting into ATS web forms.
+ * Sections hidden with the eye toggle are left out, matching
+ * the preview and every other export.
  */
 export default function exportPlainText(resume) {
   const c = resume.contact || {};
+  const hidden = new Set((resume.design || {}).hiddenSections || []);
   const out = [];
 
-  const name = clean(c.fullName);
-  if (name) out.push(name);
-  if (clean(c.title)) out.push(clean(c.title));
+  if (!hidden.has("contact")) {
+    const name = clean(c.fullName);
+    if (name) out.push(name);
+    if (clean(c.title)) out.push(clean(c.title));
 
-  const contact = [
-    clean(c.location),
-    clean(c.phone),
-    clean(c.email),
-    clean(c.linkedin),
-    clean(c.website),
-  ]
-    .filter(Boolean)
-    .join(" | ");
-  if (contact) out.push(contact);
+    const contact = [
+      clean(c.location),
+      clean(c.phone),
+      clean(c.email),
+      clean(c.linkedin),
+      clean(c.website),
+    ]
+      .filter(Boolean)
+      .join(" | ");
+    if (contact) out.push(contact);
+  }
 
   const section = (title) => {
     out.push("", title.toUpperCase(), "-".repeat(title.length));
   };
 
-  if (clean(resume.summary)) {
+  if (clean(resume.summary) && !hidden.has("summary")) {
     section("Summary");
     out.push(clean(resume.summary));
   }
 
-  const experience = (resume.experience || []).filter(hasContent);
+  const experience = hidden.has("experience")
+    ? []
+    : (resume.experience || []).filter(hasContent);
   if (experience.length > 0) {
     section("Work Experience");
     experience.forEach((e) => {
@@ -76,7 +83,9 @@ export default function exportPlainText(resume) {
     });
   }
 
-  const projects = (resume.projects || []).filter(hasContent);
+  const projects = hidden.has("projects")
+    ? []
+    : (resume.projects || []).filter(hasContent);
   if (projects.length > 0) {
     section("Projects");
     projects.forEach((project) => {
@@ -95,7 +104,9 @@ export default function exportPlainText(resume) {
     });
   }
 
-  const volunteer = (resume.volunteer || []).filter(hasContent);
+  const volunteer = hidden.has("volunteer")
+    ? []
+    : (resume.volunteer || []).filter(hasContent);
   if (volunteer.length > 0) {
     section("Volunteer Experience");
     volunteer.forEach((entry) => {
@@ -114,7 +125,9 @@ export default function exportPlainText(resume) {
     });
   }
 
-  const education = (resume.education || []).filter(hasContent);
+  const education = hidden.has("education")
+    ? []
+    : (resume.education || []).filter(hasContent);
   if (education.length > 0) {
     section("Education");
     education.forEach((e) => {
@@ -129,13 +142,15 @@ export default function exportPlainText(resume) {
     });
   }
 
-  const skills = skillTags(resume.skills);
+  const skills = hidden.has("skills") ? [] : skillTags(resume.skills);
   if (skills.length > 0) {
     section("Skills");
     out.push(skills.join(", "));
   }
 
-  const languages = (resume.languages || []).filter(hasContent);
+  const languages = hidden.has("languages")
+    ? []
+    : (resume.languages || []).filter(hasContent);
   if (languages.length > 0) {
     section("Languages");
     out.push(
@@ -150,7 +165,9 @@ export default function exportPlainText(resume) {
     );
   }
 
-  const certifications = (resume.certifications || []).filter(hasContent);
+  const certifications = hidden.has("certifications")
+    ? []
+    : (resume.certifications || []).filter(hasContent);
   if (certifications.length > 0) {
     section("Certifications");
     certifications.forEach((e) => {
@@ -160,7 +177,9 @@ export default function exportPlainText(resume) {
     });
   }
 
-  const awards = (resume.awards || []).filter(hasContent);
+  const awards = hidden.has("awards")
+    ? []
+    : (resume.awards || []).filter(hasContent);
   if (awards.length > 0) {
     section("Awards & Honors");
     awards.forEach((award) => {
@@ -172,7 +191,7 @@ export default function exportPlainText(resume) {
     });
   }
 
-  const customSections = resume.customSections || [];
+  const customSections = hidden.has("custom") ? [] : resume.customSections || [];
   customSections.forEach((customSection) => {
     const entries = (customSection.entries || []).filter(hasContent);
     if (!clean(customSection.title) || entries.length === 0) return;

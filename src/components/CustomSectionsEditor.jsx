@@ -1,10 +1,5 @@
 import SectionEditor from "./SectionEditor.jsx";
-
-const inputClass =
-  "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-800";
-
-const iconButtonClass =
-  "h-7 w-7 rounded-md border border-gray-300 bg-white text-sm leading-none text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40";
+import Icon from "./Icon.jsx";
 
 const makeId = () =>
   typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -15,7 +10,7 @@ const CUSTOM_ENTRY_FIELDS = [
   {
     name: "heading",
     label: "Title / Heading",
-    placeholder: "Professional membership or publication title",
+    placeholder: "Publication title, membership, interest…",
     span: 2,
   },
   {
@@ -73,47 +68,42 @@ export default function CustomSectionsEditor({ sections, onChange }) {
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-gray-600">
-          {sections.length} {sections.length === 1 ? "section" : "sections"}
+        <span
+          className="font-mono text-[10px] tracking-[0.08em]"
+          style={{ color: "var(--ink-faint)" }}
+        >
+          {sections.length} {sections.length === 1 ? "SECTION" : "SECTIONS"}
         </span>
         <button
           type="button"
           onClick={() => onChange([...sections, createCustomSection()])}
-          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-50"
+          className="addbtn"
         >
-          + Add Section
+          <Icon name="plus" size={12} />
+          Add section
         </button>
       </div>
 
       {sections.length === 0 && (
-        <p className="mt-3 rounded-md border border-dashed border-gray-300 bg-gray-50 px-3 py-4 text-center text-sm text-gray-500">
-          Add a section for publications, memberships, interests, conferences,
-          or anything else relevant to your field.
-        </p>
+        <div className="empty-note">
+          Name a section anything your field expects — <b>Publications</b>,{" "}
+          <b>Interests</b>, <b>Memberships</b>, <b>Conferences</b>,{" "}
+          <b>Speaking</b> — then add entries to it. The name you type becomes
+          the header on the resume.
+        </div>
       )}
 
-      <div className="mt-3 space-y-4">
+      <div>
         {sections.map((section, index) => (
-          <div
-            key={section.id}
-            className="rounded-lg border border-gray-300 bg-gray-50 p-4"
-          >
-            <div className="mb-4 flex items-end gap-2">
-              <label className="min-w-0 flex-1">
-                <span className="mb-1 block text-sm font-medium text-gray-700">
-                  Section Name
-                </span>
-                <input
-                  type="text"
-                  value={section.title || ""}
-                  onChange={(event) =>
-                    updateSection(section.id, { title: event.target.value })
-                  }
-                  placeholder="Publications, Awards, Interests..."
-                  aria-label={`Custom section ${index + 1} name`}
-                  className={inputClass}
-                />
-              </label>
+          <div key={section.id} className="ecard">
+            <div className="ehead">
+              <span className="eidx">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="etitle">
+                {section.title || "New section"}
+              </span>
+              <span className="flex-1" />
               <div className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
@@ -121,9 +111,9 @@ export default function CustomSectionsEditor({ sections, onChange }) {
                   disabled={index === 0}
                   title="Move section up"
                   aria-label="Move custom section up"
-                  className={iconButtonClass}
+                  className="ibtn"
                 >
-                  ↑
+                  <Icon name="up" size={13} />
                 </button>
                 <button
                   type="button"
@@ -131,19 +121,35 @@ export default function CustomSectionsEditor({ sections, onChange }) {
                   disabled={index === sections.length - 1}
                   title="Move section down"
                   aria-label="Move custom section down"
-                  className={iconButtonClass}
+                  className="ibtn"
                 >
-                  ↓
+                  <Icon name="down" size={13} />
                 </button>
                 <button
                   type="button"
                   onClick={() => removeSection(section.id)}
                   title="Remove section"
                   aria-label="Remove custom section"
-                  className={iconButtonClass}
+                  className="ibtn danger"
                 >
-                  ✕
+                  <Icon name="x" size={13} />
                 </button>
+              </div>
+            </div>
+
+            <div className="mb-4">
+              <div className="fld">
+                <label htmlFor={`cs-title-${section.id}`}>Section name</label>
+                <input
+                  id={`cs-title-${section.id}`}
+                  type="text"
+                  value={section.title || ""}
+                  onChange={(event) =>
+                    updateSection(section.id, { title: event.target.value })
+                  }
+                  placeholder="Publications, Interests, Memberships…"
+                  className="inp"
+                />
               </div>
             </div>
 
@@ -155,6 +161,12 @@ export default function CustomSectionsEditor({ sections, onChange }) {
               entryTitle={(entry) => String(entry.heading || "").trim()}
               createEntry={createCustomEntry}
               onChange={(entries) => updateSection(section.id, { entries })}
+              emptyHint={
+                <>
+                  Entries appear under this heading on the resume. One detail
+                  per line renders as a bullet.
+                </>
+              }
             />
           </div>
         ))}

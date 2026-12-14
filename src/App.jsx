@@ -1,13 +1,30 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import Landing from "./components/Landing.jsx";
 import ResumeForm from "./components/ResumeForm.jsx";
 import ResumePreview from "./components/ResumePreview.jsx";
 import ATSChecklist from "./components/ATSChecklist.jsx";
+import TemplatePicker from "./components/TemplatePicker.jsx";
+import Icon from "./components/Icon.jsx";
 import useLocalStorageState from "./hooks/useLocalStorageState.js";
 import exportPlainText from "./utils/exportPlainText.js";
+import exportLatex from "./utils/exportLatex.js";
+import exportHtml from "./utils/exportHtml.js";
+import sampleResume from "./utils/sampleResume.js";
+import confetti from "./utils/confetti.js";
+import { atsScore } from "./utils/atsScore.js";
+import { hasContent } from "./utils/sectionLevel.js";
 
-const STORAGE_KEY = "cv-maker-resume-v1";
+const STORE_KEY = "cv-maker-store-v2";
+const LEGACY_KEY = "cv-maker-resume-v1";
+const DEFAULT_DESIGN = { template: "classic", accent: "#000000", hiddenSections: [] };
 
-const defaultResume = () => ({
+function makeId() {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `id-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+const blankResume = () => ({
   contact: {
     fullName: "",
     title: "",
@@ -27,7 +44,63 @@ const defaultResume = () => ({
   certifications: [],
   awards: [],
   customSections: [],
+  design: DEFAULT_DESIGN,
 });
+
+function normalizeDesign(data) {
+  const d = (data && data.design) || {};
+  return {
+    ...data,
+    design: {
+      template: d.template || "classic",
+      accent: d.accent || "#000000",
+      hiddenSections: Array.isArray(d.hiddenSections) ? d.hiddenSections : [],
+    },
+  };
+}
+
+function defaultStore() {
+  try {
+    const legacy = window.localStorage.getItem(LEGACY_KEY);
+    if (legacy) {
+      const parsed = JSON.parse(legacy);
+      if (parsed && typeof parsed === "object" && parsed.contact) {
+        const id = makeId();
+        return {
+          profiles: [{ id, name: "My resume", data: normalizeDesign(parsed) }],
+          activeId: id,
+        };
+      }
+    }
+  } catch {
+    /* legacy data unreadable — start fresh */
+  }
+  const id = makeId();
+  return {
+    profiles: [{ id, name: "My resume", data: blankResume() }],
+    activeId: id,
+  };
+}
+
+function resumeHasContent(resume) {
+  const c = resume.contact || {};
+  const lists = [
+    "experience",
+    "projects",
+    "volunteer",
+    "education",
+    "languages",
+    "certifications",
+    "awards",
+  ];
+  return Boolean(
+    String(c.fullName || "").trim() ||
+      String(resume.summary || "").trim() ||
+      String(resume.skills || "").trim() ||
+      lists.some((key) => (resume[key] || []).some(hasContent)) ||
+      (resume.customSections || []).length > 0
+  );
+}
 
 async function copyToClipboard(text) {
   try {
@@ -52,6 +125,18 @@ async function copyToClipboard(text) {
   }
 }
 
+function downloadFile(name, text, mime) {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 function fileNameFor(resume) {
   const name = String((resume.contact || {}).fullName || "")
     .trim()
@@ -61,109 +146,467 @@ function fileNameFor(resume) {
 }
 
 export default function App() {
-  const [resume, setResume] = useLocalStorageState(STORAGE_KEY, defaultResume);
-  const [copyState, setCopyState] = useState("idle"); // idle | ok | fail
+  const [store, setStore] = useLocalStorageState(STORE_KEY, defaultStore);
+  const [view, setViewState] = useState(() =>
+    window.location.hash === "#builder" ? "builder" : "landing"
+  );
+  const [copyState, setCopyState] = useState("idle");
+  const [openMenu, setOpenMenu] = useState(null); // null | "profile" | "export"
+  const [toast, setToast] = useState("");
+  const toastTimer = useRef(null);
+  const fileRef = useRef(null);
+  const bandRef = useRef(null);
+
+  const profiles = store.profiles || [];
+  const activeId = store.activeId || (profiles[0] && profiles[0].id);
+  const activeIndex = profiles.findIndex((p) => p.id === activeId);
+  const active = profiles[activeIndex] || profiles[0];
+  const resume = active ? normalizeDesign(active.data) : blankResume();
+  const design = resume.design;
+  const score = atsScore(resume, design.hiddenSections);
+
+  const setView = (next) => {
+    setViewState(next);
+    window.history.replaceState(
+      null,
+      "",
+      next === "builder" ? "#builder" : window.location.pathname + window.location.search
+    );
+  };
+
+  /* Band height → CSS var so the sticky preview always clears the header */
+  useEffect(() => {
+    if (view !== "builder") return undefined;
+    const el = bandRef.current;
+    if (!el) return undefined;
+    const apply = () =>
+      document.documentElement.style.setProperty("--band-h", `${el.offsetHeight}px`);
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [view]);
+
+  /* Header menus: close on outside click + Escape */
+  useEffect(() => {
+    if (!openMenu) return undefined;
+    const onDown = (event) => {
+      const target = event.target;
+      if (!(target instanceof Element) || !target.closest(".menu-wrap")) {
+        setOpenMenu(null);
+      }
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") setOpenMenu(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openMenu]);
+
+  const showToast = (text) => {
+    setToast(text);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(""), 2600);
+  };
+
+  const setResume = (data) => {
+    setStore({
+      profiles: profiles.map((p, i) => (i === activeIndex ? { ...p, data } : p)),
+      activeId,
+    });
+  };
+
+  /* ---------- profile management ---------- */
+
+  const switchProfile = (id) => {
+    setOpenMenu(null);
+    if (id === activeId) return;
+    const next = profiles.find((p) => p.id === id);
+    setStore({ profiles, activeId: id });
+    if (next) showToast(`Switched to “${next.name}”.`);
+  };
+
+  const addProfile = () => {
+    setOpenMenu(null);
+    const suggested = `Resume ${profiles.length + 1}`;
+    const name = window.prompt("Name the new profile (it copies your current resume):", suggested);
+    if (name === null) return;
+    const finalName = name.trim() || suggested;
+    const id = makeId();
+    setStore({
+      profiles: [
+        ...profiles,
+        { id, name: finalName, data: normalizeDesign(resume) },
+      ],
+      activeId: id,
+    });
+    showToast(`Profile “${finalName}” created from this resume.`);
+  };
+
+  const renameProfile = () => {
+    setOpenMenu(null);
+    const name = window.prompt("Rename this profile:", active.name);
+    if (name === null || !name.trim()) return;
+    setStore({
+      profiles: profiles.map((p) => (p.id === activeId ? { ...p, name: name.trim() } : p)),
+      activeId,
+    });
+    showToast(`Profile renamed to “${name.trim()}”.`);
+  };
+
+  const deleteProfile = () => {
+    setOpenMenu(null);
+    if (
+      !window.confirm(
+        `Delete the profile "${active.name}" and its resume data? This cannot be undone.`
+      )
+    ) {
+      return;
+    }
+    const rest = profiles.filter((p) => p.id !== activeId);
+    if (rest.length === 0) {
+      const id = makeId();
+      setStore({
+        profiles: [{ id, name: "My resume", data: blankResume() }],
+        activeId: id,
+      });
+    } else {
+      setStore({ profiles: rest, activeId: rest[0].id });
+    }
+    showToast(`Profile “${active.name}” deleted.`);
+  };
+
+  /* ---------- actions ---------- */
+
+  const afterMenu = (fn) => () => {
+    setOpenMenu(null);
+    fn();
+  };
 
   const handleDownloadPdf = () => {
+    confetti();
     window.print();
+  };
+
+  const handleLoadExample = () => {
+    if (
+      resumeHasContent(resume) &&
+      !window.confirm(
+        "Replace the current resume with the example? Your current version will be overwritten."
+      )
+    ) {
+      return;
+    }
+    setResume(sampleResume());
+    showToast("Example resume loaded — tweak it or hit Clear all to start fresh.");
   };
 
   const handleCopy = async () => {
     const ok = await copyToClipboard(exportPlainText(resume));
     setCopyState(ok ? "ok" : "fail");
+    showToast(
+      ok
+        ? "Plain-text resume copied to your clipboard."
+        : "Copy failed — use “Plain text (.txt)” from the Export menu instead."
+    );
     window.setTimeout(() => setCopyState("idle"), 2000);
   };
 
   const handleDownloadTxt = () => {
-    const blob = new Blob([exportPlainText(resume)], {
-      type: "text/plain;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${fileNameFor(resume)}.txt`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadFile(
+      `${fileNameFor(resume)}.txt`,
+      exportPlainText(resume),
+      "text/plain;charset=utf-8"
+    );
+    showToast(`Downloaded ${fileNameFor(resume)}.txt`);
+  };
+
+  const handleTex = () => {
+    downloadFile(`${fileNameFor(resume)}.tex`, exportLatex(resume), "text/x-tex;charset=utf-8");
+    showToast(`Downloaded ${fileNameFor(resume)}.tex — compile with pdflatex.`);
+  };
+
+  const handleHtml = () => {
+    downloadFile(`${fileNameFor(resume)}.html`, exportHtml(resume), "text/html;charset=utf-8");
+    showToast(`Downloaded ${fileNameFor(resume)}.html — open or print in any browser.`);
+  };
+
+  const handleSaveJson = () => {
+    const payload = {
+      app: "cv-maker",
+      version: 2,
+      savedAt: new Date().toISOString(),
+      resume,
+    };
+    downloadFile(
+      `${fileNameFor(resume)}-backup.json`,
+      JSON.stringify(payload, null, 2),
+      "application/json"
+    );
+    showToast("Backup saved (.json) — load it any time from the Export menu.");
+  };
+
+  const handleJsonFile = (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const data = parsed && typeof parsed === "object" && parsed.resume ? parsed.resume : parsed;
+        if (
+          !data ||
+          typeof data !== "object" ||
+          !data.contact ||
+          typeof data.contact !== "object"
+        ) {
+          window.alert("That file is not a CV Maker backup — it is missing the contact section.");
+          return;
+        }
+        if (
+          resumeHasContent(resume) &&
+          !window.confirm(
+            "Replace the current profile's resume with this backup? Your current content will be overwritten."
+          )
+        ) {
+          return;
+        }
+        setResume(normalizeDesign(data));
+        showToast("Backup loaded into this profile.");
+      } catch {
+        window.alert("That file could not be read as JSON. Choose a backup downloaded from CV Maker.");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
   };
 
   const handleClear = () => {
     if (
       window.confirm(
-        "This will permanently delete all your resume data and start over. Continue?"
+        "This will permanently delete all resume data in this profile and start over. Continue?"
       )
     ) {
-      setResume(defaultResume());
+      setResume(blankResume());
+      showToast("Profile cleared — blank resume ready.");
     }
   };
 
+  if (view === "landing") {
+    return <Landing onEnter={() => setView("builder")} />;
+  }
+
   return (
-    <div className="app-shell min-h-screen bg-gray-100 text-gray-900">
-      <header className="no-print sticky top-0 z-20 border-b border-gray-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div>
-            <h1 className="text-lg font-bold">CV Maker</h1>
-            <p className="text-xs text-gray-500">
-              Free &amp; open-source ATS-friendly resume builder — autosaves in
-              your browser
-            </p>
+    <div className="app-shell flex min-h-screen flex-col">
+      <header className="band no-print" ref={bandRef}>
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-2.5 gap-y-2 px-4 py-2.5">
+          <button
+            type="button"
+            className="wordmark"
+            onClick={() => setView("landing")}
+            title="Back to the landing page"
+          >
+            CV <i>Maker</i>
+          </button>
+
+          <div className="menu-wrap">
+            <button
+              type="button"
+              className="profile-btn"
+              aria-haspopup="menu"
+              aria-expanded={openMenu === "profile"}
+              onClick={() => setOpenMenu(openMenu === "profile" ? null : "profile")}
+              title="Switch, create or manage resume profiles"
+            >
+              <span className="profile-name">{active.name}</span>
+              <Icon name="down" size={14} className={openMenu === "profile" ? "chev-up" : ""} />
+            </button>
+            {openMenu === "profile" && (
+              <div className="pop-menu profile-menu" role="menu" aria-label="Resume profiles">
+                <div className="menu-label" role="presentation">PROFILES</div>
+                {profiles.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={p.id === activeId}
+                    className="menu-item"
+                    onClick={() => switchProfile(p.id)}
+                  >
+                    <span className="profile-check">
+                      {p.id === activeId ? <Icon name="check" size={14} /> : null}
+                    </span>
+                    <span className="mi-text">
+                      <span className="mi-title">{p.name}</span>
+                    </span>
+                  </button>
+                ))}
+                <hr className="menu-divider" />
+                <button type="button" role="menuitem" className="menu-item" onClick={addProfile}>
+                  <Icon name="plus" size={16} />
+                  <span className="mi-text">
+                    <span className="mi-title">New profile</span>
+                    <span className="mi-sub">Copies your current resume</span>
+                  </span>
+                </button>
+                <button type="button" role="menuitem" className="menu-item" onClick={renameProfile}>
+                  <Icon name="pen" size={16} />
+                  <span className="mi-text">
+                    <span className="mi-title">Rename this profile</span>
+                  </span>
+                </button>
+                <button type="button" role="menuitem" className="menu-item" onClick={deleteProfile}>
+                  <Icon name="x" size={16} />
+                  <span className="mi-text">
+                    <span className="mi-title">Delete this profile</span>
+                    <span className="mi-sub">Removes its resume data</span>
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+
+          <span className="flex-1" />
+          <span className="band-readout">
+            ATS <b>{score.passed}/{score.total}</b>
+            {score.complete ? " · READY" : " · IN PROGRESS"}
+          </span>
+          <button type="button" className="btn" onClick={handleLoadExample}>
+            Load example
+          </button>
+          <button type="button" className="btn" onClick={handleClear}>
+            Clear all
+          </button>
+
+          <div className="menu-wrap">
             <button
               type="button"
-              onClick={handleDownloadPdf}
-              title="Opens the print dialog — choose 'Save as PDF' as the destination"
-              className="rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700"
+              className="btn"
+              aria-haspopup="menu"
+              aria-expanded={openMenu === "export"}
+              onClick={() => setOpenMenu(openMenu === "export" ? null : "export")}
             >
-              Download PDF
+              Export
+              <Icon name="down" size={14} className={openMenu === "export" ? "chev-up" : ""} />
             </button>
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50"
-            >
-              {copyState === "ok"
-                ? "Copied!"
-                : copyState === "fail"
-                  ? "Copy failed"
-                  : "Copy as Plain Text"}
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadTxt}
-              className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50"
-            >
-              Download .txt
-            </button>
-            <button
-              type="button"
-              onClick={handleClear}
-              className="rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
-            >
-              Clear All
-            </button>
+            {openMenu === "export" && (
+              <div className="pop-menu" role="menu" aria-label="Export and backup">
+                <div className="menu-label" role="presentation">EXPORT</div>
+                <button type="button" role="menuitem" className="menu-item" onClick={afterMenu(handleDownloadPdf)}>
+                  <Icon name="file" size={16} />
+                  <span className="mi-text">
+                    <span className="mi-title">Download PDF</span>
+                    <span className="mi-sub">Print dialog → Save as PDF · A4 · 100% scale</span>
+                  </span>
+                </button>
+                <button type="button" role="menuitem" className="menu-item" onClick={afterMenu(handleCopy)}>
+                  <Icon name="dup" size={16} />
+                  <span className="mi-text">
+                    <span className="mi-title">{copyState === "ok" ? "Copied!" : "Copy as plain text"}</span>
+                    <span className="mi-sub">For pasting into ATS application forms</span>
+                  </span>
+                </button>
+                <button type="button" role="menuitem" className="menu-item" onClick={afterMenu(handleDownloadTxt)}>
+                  <Icon name="doc" size={16} />
+                  <span className="mi-text">
+                    <span className="mi-title">Plain text (.txt)</span>
+                    <span className="mi-sub">Same text as a file</span>
+                  </span>
+                </button>
+                <button type="button" role="menuitem" className="menu-item" onClick={afterMenu(handleTex)}>
+                  <Icon name="code" size={16} />
+                  <span className="mi-text">
+                    <span className="mi-title">LaTeX source (.tex)</span>
+                    <span className="mi-sub">Compiles with pdflatex</span>
+                  </span>
+                </button>
+                <button type="button" role="menuitem" className="menu-item" onClick={afterMenu(handleHtml)}>
+                  <Icon name="code" size={16} />
+                  <span className="mi-text">
+                    <span className="mi-title">Web page (.html)</span>
+                    <span className="mi-sub">Standalone, printable file</span>
+                  </span>
+                </button>
+                <hr className="menu-divider" />
+                <div className="menu-label" role="presentation">BACKUP</div>
+                <button type="button" role="menuitem" className="menu-item" onClick={afterMenu(handleSaveJson)}>
+                  <Icon name="download" size={16} />
+                  <span className="mi-text">
+                    <span className="mi-title">Save backup (.json)</span>
+                    <span className="mi-sub">This profile's data</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menu-item"
+                  onClick={afterMenu(() => fileRef.current && fileRef.current.click())}
+                >
+                  <Icon name="upload" size={16} />
+                  <span className="mi-text">
+                    <span className="mi-title">Load backup (.json)</span>
+                    <span className="mi-sub">Replaces this profile — asks first</span>
+                  </span>
+                </button>
+                <p className="menu-note">
+                  PDF EXPORT: A4 · 100% SCALE · MARGINS NONE · HEADERS/FOOTERS OFF
+                </p>
+              </div>
+            )}
           </div>
-          <p className="basis-full text-right text-[11px] text-gray-500">
-            PDF tip: choose A4, 100% scale, no margins, and turn off headers and footers.
-          </p>
+
+          <button
+            type="button"
+            className="btn primary"
+            onClick={handleDownloadPdf}
+            title="In the print dialog choose 'Save as PDF', A4, 100% scale, margins: None, headers and footers off"
+          >
+            Download PDF
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,application/json"
+            style={{ display: "none" }}
+            onChange={handleJsonFile}
+            aria-hidden="true"
+            tabIndex={-1}
+          />
         </div>
       </header>
 
-      <main className="app-main mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-2">
-        <div className="no-print min-w-0 space-y-6">
+      <main className="app-main mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-2">
+        <div className="no-print min-w-0 space-y-5">
           <ATSChecklist resume={resume} />
-          <ResumeForm resume={resume} onChange={setResume} />
+          <div className="editor-pane ep-frame">
+            <ResumeForm resume={resume} onChange={setResume} />
+          </div>
         </div>
 
-        <div className="preview-pane min-w-0 px-2 py-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:py-0">
-          <ResumePreview resume={resume} />
+        <div className="preview-pane min-w-0 space-y-3">
+          <TemplatePicker
+            design={design}
+            onChange={(patch) => setResume({ ...resume, design: { ...design, ...patch } })}
+          />
+          <div className="preview-stage pb-2">
+            <ResumePreview resume={resume} />
+          </div>
         </div>
       </main>
 
-      <footer className="no-print border-t border-gray-200 bg-white py-4 text-center text-xs text-gray-500">
-        Open source under the MIT License — your data never leaves your browser.
+      <footer className="app-footer no-print py-3">
+        OPEN SOURCE · MIT · YOUR DATA NEVER LEAVES THIS BROWSER
       </footer>
+
+      {toast && (
+        <div className="toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }

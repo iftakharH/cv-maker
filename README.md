@@ -4,13 +4,19 @@ Build a clean, single-column, ATS-parseable resume in minutes — entirely in yo
 
 ## Features
 
+- Animated, colorful landing page → one click into the builder
 - Live side-by-side form and resume preview (stacked on mobile)
+- **6 resume templates in two families:**
+  - *Standard:* Classic, Modern (accent headers), Elegant (serif), Compact (dense), **LaTeX** (real Computer Modern typeface)
+  - *Europass:* the EU-standard **Europass** structure — Curriculum Vitae title, personal-information block, date-first entries, "Education and Training" and "Language Skills" sections
+  - All single-column and ATS-parseable, with an accent-color picker (5 colors, black default)
+- **Full export suite:** PDF (print dialog), plain-text copy + `.txt`, **compilable LaTeX `.tex`**, standalone **`.html`**, and **`.json` save/load backups**
 - Sections: Contact Info, Summary, Work Experience, Projects, Volunteer Experience, Education, Skills, Languages, Certifications, Awards & Honors
 - Custom sections for publications, memberships, interests, conferences, or any field-specific content
-- Add / remove / reorder entries with a click (↑ / ↓ buttons)
+- **Multiple resume profiles** — keep several resume variants side by side and switch between them
+- **Section show/hide toggles** — hide any filled section from the resume and all exports
+- Add / remove / duplicate / reorder entries with a click
 - Autosave to your browser's localStorage — a refresh never loses your work
-- **Download PDF** — opens your browser's print dialog with a print-optimized stylesheet (choose "Save as PDF" as the destination)
-- **Copy as Plain Text** and **Download .txt** — for pasting straight into ATS web forms
 - **Clear all / Start over** with a confirmation prompt
 - Live **ATS readiness checklist** that flags common issues as you type
 
@@ -19,9 +25,9 @@ Build a clean, single-column, ATS-parseable resume in minutes — entirely in yo
 Applicant Tracking Systems (ATS) parse resumes best when they are structurally simple. This project enforces that by design:
 
 - **Single column** — no tables, grids, or text boxes for layout
-- **Standard fonts only** — Arial / system sans-serif in the resume output
+- **Standard fonts only** — Arial / Georgia / Computer Modern in the resume output
 - **No images, icons, graphics, or headshots** in the resume
-- **Standard section headers** — Summary, Work Experience, Education, Skills, Certifications
+- **Recognised section headers** — Summary, Work Experience, Education, Skills, Certifications (the Europass template uses the official Europass section names)
 - **Plain • bullets** for achievements, not custom icons
 - **Reverse-chronological** entries (reorder anytime with the ↑ / ↓ buttons)
 - **Plain-text export** so you can paste a clean version into any online application form
