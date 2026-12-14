@@ -1449,7 +1449,7 @@ textarea.inp {
 .lp-stage {
   flex: 1;
   position: relative;
-  min-height: 540px;
+  min-height: 600px;
 }
 
 .lp-block {
@@ -1458,20 +1458,20 @@ textarea.inp {
 }
 
 .lp-b1 {
-  width: 430px;
-  height: 470px;
-  right: 8px;
-  top: 30px;
+  width: 440px;
+  height: 540px;
+  right: 82px;
+  top: 20px;
   background: var(--coral);
   transform: rotate(3deg);
   animation: sway 9s ease-in-out infinite alternate;
 }
 
 .lp-b2 {
-  width: 430px;
-  height: 470px;
-  right: 32px;
-  top: 52px;
+  width: 440px;
+  height: 540px;
+  right: 108px;
+  top: 42px;
   background: var(--yellow);
   z-index: 1;
   animation: sway 9s ease-in-out infinite alternate-reverse;
@@ -1485,10 +1485,10 @@ textarea.inp {
 .lp-badge {
   position: absolute;
   z-index: 6;
-  right: 116px;
-  top: 106px;
-  width: 128px;
-  height: 128px;
+  right: 26px;
+  top: 58px;
+  width: 132px;
+  height: 132px;
   background: var(--yellow);
   border: 3px solid var(--ink);
   display: flex;
@@ -1496,7 +1496,7 @@ textarea.inp {
   justify-content: center;
   text-align: center;
   font-weight: 900;
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 1.25;
   transform: rotate(8deg);
   clip-path: polygon(50% 0%, 61% 12%, 76% 6%, 80% 22%, 96% 24%, 92% 39%, 100% 50%, 92% 61%, 96% 76%, 80% 78%, 76% 94%, 61% 88%, 50% 100%, 39% 88%, 24% 94%, 20% 78%, 4% 76%, 8% 61%, 0% 50%, 8% 39%, 4% 24%, 20% 22%, 24% 6%, 39% 12%);
@@ -1512,20 +1512,20 @@ textarea.inp {
 .lp-sheetwrap {
   position: absolute;
   z-index: 3;
-  width: 350px;
-  right: 62px;
-  top: 38px;
+  width: 404px;
+  right: 106px;
+  top: 36px;
 }
 
 .lp-sheet {
   background: #fff;
   border: 3px solid var(--ink);
   box-shadow: 7px 7px 0 var(--ink);
-  padding: 26px 28px;
+  padding: 28px 30px;
   font-family: Arial, Helvetica, sans-serif;
   color: #111;
   transform: rotate(-2.2deg);
-  font-size: 10.5px;
+  font-size: 11.5px;
   animation: wiggle 5.5s ease-in-out infinite;
 }
 
@@ -1534,22 +1534,22 @@ textarea.inp {
   50% { transform: rotate(-0.7deg) translateY(-7px); }
 }
 
-.lp-sheet h3 { font-size: 20px; font-weight: 800; }
-.lp-sheet .jt { font-size: 11.5px; font-weight: 700; margin-top: 1px; }
-.lp-sheet .ct { font-size: 9px; margin-top: 4px; }
-.lp-sheet .sh { margin-top: 11px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; border-bottom: 2px solid #111; padding-bottom: 2px; }
-.lp-sheet .tx { font-size: 9.5px; line-height: 1.55; margin-top: 4px; }
-.lp-sheet .jr { margin-top: 6px; }
-.lp-sheet .jr b { font-size: 10px; }
-.lp-sheet .jr .m { font-size: 8.5px; color: #555; }
-.lp-sheet ul { margin: 3px 0 0 12px; }
-.lp-sheet li { font-size: 9.5px; line-height: 1.5; }
+.lp-sheet h3 { font-size: 23px; font-weight: 800; }
+.lp-sheet .jt { font-size: 12.5px; font-weight: 700; margin-top: 1px; }
+.lp-sheet .ct { font-size: 9.8px; margin-top: 5px; }
+.lp-sheet .sh { margin-top: 13px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; border-bottom: 2px solid #111; padding-bottom: 2px; }
+.lp-sheet .tx { font-size: 10.5px; line-height: 1.55; margin-top: 5px; }
+.lp-sheet .jr { margin-top: 7px; }
+.lp-sheet .jr b { font-size: 11px; }
+.lp-sheet .jr .m { font-size: 9.5px; color: #555; }
+.lp-sheet ul { margin: 4px 0 0 13px; }
+.lp-sheet li { font-size: 10.5px; line-height: 1.5; }
 
 .lp-stickers {
   position: absolute;
   z-index: 5;
-  left: 16px;
-  bottom: 44px;
+  left: 8px;
+  bottom: 28px;
   display: flex;
   gap: 12px;
 }
@@ -1934,34 +1934,38 @@ textarea.inp {
   }
 
   .lp-stage {
-    min-height: 500px;
+    min-height: 600px;
     width: 100%;
   }
 
   .lp-sheetwrap {
     right: 50%;
     transform: translateX(50%);
-    width: 300px;
-    top: 18px;
+    width: 304px;
+    top: 14px;
   }
 
   .lp-sheet {
     width: 100%;
-    padding: 20px 22px;
+    padding: 22px 22px;
+  }
+
+  .lp-sheet h3 {
+    font-size: 21px;
   }
 
   .lp-b1,
   .lp-b2 {
-    width: 300px;
-    height: 440px;
+    width: 330px;
+    height: 540px;
     right: 50%;
-    margin-right: -150px;
-    top: 14px;
+    margin-right: -165px;
+    top: 6px;
   }
 
   .lp-badge {
-    right: 2px;
-    top: 54px;
+    right: -2px;
+    top: 44px;
     width: 106px;
     height: 106px;
     font-size: 12.5px;
@@ -1970,7 +1974,7 @@ textarea.inp {
   .lp-stickers {
     left: 50%;
     transform: translateX(-50%);
-    bottom: 2px;
+    bottom: 0;
   }
 
   .lp-nav {

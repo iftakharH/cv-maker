@@ -8,10 +8,23 @@ const SHEET = (
     <div className="sh">SUMMARY</div>
     <p className="tx">Product designer with 7 years shipping data-heavy B2B tools; led the design system adopted by 40+ engineers.</p>
     <div className="sh">WORK EXPERIENCE</div>
-    <div className="jr"><b>Senior Product Designer — Acme Corp</b><div className="m">San Francisco | Mar 2022 – Present</div>
-      <ul><li>Redesigned the analytics suite; weekly usage up 34%.</li></ul></div>
+    <div className="jr">
+      <b>Senior Product Designer — Acme Corp</b>
+      <div className="m">San Francisco | Mar 2022 – Present</div>
+      <ul>
+        <li>Redesigned the analytics suite; weekly usage up 34%.</li>
+        <li>Built the company design system used by 40+ engineers.</li>
+      </ul>
+    </div>
+    <div className="sh">EDUCATION</div>
+    <div className="jr">
+      <b>BA Interaction Design — University of Michigan</b>
+      <div className="m">Ann Arbor, MI | 2015 – 2019</div>
+    </div>
     <div className="sh">SKILLS</div>
-    <p className="tx">Figma, Design Systems, Prototyping, User Research</p>
+    <p className="tx">Figma, Design Systems, Prototyping, User Research, HTML/CSS, Accessibility</p>
+    <div className="sh">LANGUAGES</div>
+    <p className="tx">English — Native, Spanish — Professional (C1)</p>
   </div>
 );
 
