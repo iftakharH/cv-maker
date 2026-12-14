@@ -1,3 +1,5 @@
+import { cefrSummary } from "./europass.js";
+
 const BULLET = "•";
 
 const clean = (value) => (value == null ? "" : String(value).trim());
@@ -170,7 +172,9 @@ export default function exportLatex(resume) {
       .map((l) => {
         const name = tex(l.name);
         const prof = tex(l.proficiency);
-        return prof ? `${name} (${prof})` : name;
+        const cefr = tex(cefrSummary(l));
+        const base = prof ? `${name} (${prof})` : name;
+        return cefr ? `${base} --- ${cefr}` : base;
       })
       .filter(Boolean);
     out.push(list.join(", "));

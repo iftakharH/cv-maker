@@ -8,8 +8,9 @@ Build a clean, single-column, ATS-parseable resume in minutes — entirely in yo
 - Live side-by-side form and resume preview (stacked on mobile)
 - **6 resume templates in two families:**
   - *Standard:* Classic, Modern (accent headers), Elegant (serif), Compact (dense), **LaTeX** (real Computer Modern typeface)
-  - *Europass:* the EU-standard **Europass** structure — Curriculum Vitae title, personal-information block, date-first entries, "Education and Training" and "Language Skills" sections
+  - *Europass:* the EU-standard **Europass** structure — Curriculum Vitae title, personal-information block, date-first entries, "Education and Training", "Language Skills" with the **five-skill CEFR self-assessment grid** (Listening, Reading, Spoken interaction, Spoken production, Writing — A1 to C2)
   - All single-column and ATS-parseable, with an accent-color picker (5 colors, black default)
+- **Job keyword matcher** — paste a job description to see which key terms your resume already covers and which are missing (runs entirely in your browser; never leaves the page)
 - **Full export suite:** PDF (print dialog), plain-text copy + `.txt`, **compilable LaTeX `.tex`**, standalone **`.html`**, and **`.json` save/load backups**
 - Sections: Contact Info, Summary, Work Experience, Projects, Volunteer Experience, Education, Skills, Languages, Certifications, Awards & Honors
 - Custom sections for publications, memberships, interests, conferences, or any field-specific content

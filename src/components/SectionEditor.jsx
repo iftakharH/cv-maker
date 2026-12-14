@@ -176,6 +176,32 @@ export default function SectionEditor({
                   );
                 }
 
+                if (field.type === "select") {
+                  const cid = `${entry.id}-${field.name}`;
+                  return (
+                    <div key={field.name} className={field.span === 2 ? "sm:col-span-2" : ""}>
+                      <div className="fld">
+                        <label htmlFor={cid}>{field.label}</label>
+                        <select
+                          id={cid}
+                          value={entry[field.name] || ""}
+                          onChange={(ev) =>
+                            updateEntry(entry.id, field.name, ev.target.value)
+                          }
+                          className="inp inp-select"
+                        >
+                          <option value="">—</option>
+                          {(field.options || []).map((option) => (
+                            <option key={option} value={option}>
+                              {option}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  );
+                }
+
                 const cid = `${entry.id}-${field.name}`;
                 const common = {
                   id: cid,

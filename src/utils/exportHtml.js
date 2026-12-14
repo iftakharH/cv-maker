@@ -1,3 +1,5 @@
+import { cefrSummary } from "./europass.js";
+
 const esc = (value) =>
   String(value == null ? "" : value)
     .replace(/&/g, "&amp;")
@@ -139,7 +141,9 @@ export default function exportHtml(resume) {
       .map((l) => {
         const n = clean(l.name);
         const p = clean(l.proficiency);
-        return p ? `${n} — ${p}` : n;
+        const cefr = cefrSummary(l);
+        const base = p ? `${n} — ${p}` : n;
+        return cefr ? `${base} (${cefr})` : base;
       })
       .filter(Boolean)
       .join(", ");

@@ -1,5 +1,5 @@
 import { formatRange } from "../utils/exportPlainText.js";
-import { epDate, epRange } from "../utils/europass.js";
+import { epDate, epRange, cefrCells } from "../utils/europass.js";
 import { templateById } from "../utils/templates.js";
 
 const DASH = " — ";
@@ -276,23 +276,20 @@ export default function ResumePreview({ resume }) {
         <>
           <SectionTitle>{headers.languages || "Languages"}</SectionTitle>
           {isEuropass ? (
-            <div className="mt-1.5">
+            <div className="mt-1.5 ep-lang">
               <p>
                 <span className="mother-tongue">Mother tongue(s): </span>
-                {[clean(languages[0].name), clean(languages[0].proficiency)]
-                  .filter(Boolean)
-                  .join(" — ")}
+                {langHead(languages[0])}
               </p>
               {languages.length > 1 && (
-                <p>
-                  <span className="mother-tongue">Other language(s): </span>
-                  {languages
-                    .slice(1)
-                    .map((l) =>
-                      [clean(l.name), clean(l.proficiency)].filter(Boolean).join(" — ")
-                    )
-                    .join(", ")}
-                </p>
+                <>
+                  <p className="ep-lang-sub">
+                    <span className="mother-tongue">Other language(s):</span>
+                  </p>
+                  {languages.slice(1).map((language) => (
+                    <EuropassLanguage key={language.id} language={language} />
+                  ))}
+                </>
               )}
             </div>
           ) : (
@@ -372,6 +369,35 @@ function SectionTitle({ children }) {
     <h2 className="resume-section-title mt-5 border-b border-black pb-0.5 text-[15px] font-bold">
       {children}
     </h2>
+  );
+}
+
+function langHead(language) {
+  return [clean(language.name), clean(language.proficiency)]
+    .filter(Boolean)
+    .join(DASH);
+}
+
+/** Europass language entry with its CEFR self-assessment grid. */
+function EuropassLanguage({ language }) {
+  const cells = cefrCells(language);
+  return (
+    <div className="ep-lang-row">
+      <p className="ep-lang-name">{langHead(language)}</p>
+      {cells.length > 0 && (
+        <div
+          className="ep-cefr"
+          style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}
+        >
+          {cells.map(([label, value]) => (
+            <div key={label} className="ep-cefr-cell">
+              <span className="ep-cefr-label">{label}</span>
+              <span className="ep-cefr-value">{value}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

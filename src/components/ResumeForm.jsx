@@ -1,8 +1,9 @@
 import { useId } from "react";
 import SectionEditor from "./SectionEditor.jsx";
 import CustomSectionsEditor from "./CustomSectionsEditor.jsx";
-import { computeLevels } from "../utils/sectionLevel.js";
 import Icon from "./Icon.jsx";
+import { computeLevels } from "../utils/sectionLevel.js";
+import { CEFR_LEVELS } from "../utils/europass.js";
 
 const EXPERIENCE_FIELDS = [
   { name: "role", label: "Job Title", placeholder: "Software Engineer", span: 2 },
@@ -104,6 +105,26 @@ const LANGUAGE_FIELDS = [
   },
 ];
 
+const LANGUAGE_CEFR_FIELDS = [
+  { name: "listening", label: "Listening (CEFR)", type: "select", options: CEFR_LEVELS, span: 1 },
+  { name: "reading", label: "Reading (CEFR)", type: "select", options: CEFR_LEVELS, span: 1 },
+  {
+    name: "spokenInteraction",
+    label: "Spoken interaction (CEFR)",
+    type: "select",
+    options: CEFR_LEVELS,
+    span: 1,
+  },
+  {
+    name: "spokenProduction",
+    label: "Spoken production (CEFR)",
+    type: "select",
+    options: CEFR_LEVELS,
+    span: 1,
+  },
+  { name: "writing", label: "Writing (CEFR)", type: "select", options: CEFR_LEVELS, span: 1 },
+];
+
 const CERTIFICATION_FIELDS = [
   {
     name: "name",
@@ -135,7 +156,16 @@ const createExperience = () => ({ ...blankEntry(), role: "", company: "", locati
 const createProject = () => ({ ...blankEntry(), name: "", tech: "", link: "", date: "", description: "" });
 const createVolunteer = () => ({ ...blankEntry(), role: "", organization: "", location: "", start: "", end: "", current: false, bullets: "" });
 const createEducation = () => ({ ...blankEntry(), degree: "", school: "", location: "", start: "", end: "", details: "" });
-const createLanguage = () => ({ ...blankEntry(), name: "", proficiency: "" });
+const createLanguage = () => ({
+  ...blankEntry(),
+  name: "",
+  proficiency: "",
+  listening: "",
+  reading: "",
+  spokenInteraction: "",
+  spokenProduction: "",
+  writing: "",
+});
 const createCertification = () => ({ ...blankEntry(), name: "", issuer: "", year: "" });
 const createAward = () => ({ ...blankEntry(), name: "", issuer: "", year: "" });
 
@@ -234,6 +264,10 @@ export default function ResumeForm({ resume, onChange }) {
     .split(",")
     .map((tag) => tag.trim())
     .filter(Boolean);
+
+  const languageFields = isEuropass
+    ? [...LANGUAGE_FIELDS, ...LANGUAGE_CEFR_FIELDS]
+    : LANGUAGE_FIELDS;
 
   return (
     <div className="plates">
@@ -379,13 +413,13 @@ export default function ResumeForm({ resume, onChange }) {
         hidden={hidden.has("languages")} onToggleHidden={() => toggleHidden("languages")}
         hint={hint(
           "Language plus honest proficiency — recruiters and ATS both read this block.",
-          "Europass uses CEFR levels A1–C2 (e.g. “C1”). The first language prints as Mother tongue(s)."
+          "Europass prints the first language as Mother tongue(s) and a CEFR self-assessment grid (A1–C2) for the rest."
         )}>
         <SectionEditor
           itemLabel="Language"
           orderHint=""
           entries={resume.languages || []}
-          fields={LANGUAGE_FIELDS}
+          fields={languageFields}
           entryTitle={(e) => String(e.name || "").trim()}
           createEntry={createLanguage}
           onChange={(list) => setField({ languages: list })}

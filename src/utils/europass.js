@@ -67,3 +67,28 @@ export function epRange(start, end, current) {
   if (s && e) return `${s} – ${e}`;
   return s || e || "";
 }
+
+/** The five Europass language self-assessment skills, in official order. */
+export const CEFR_FIELDS = [
+  ["listening", "Listening"],
+  ["reading", "Reading"],
+  ["spokenInteraction", "Spoken interaction"],
+  ["spokenProduction", "Spoken production"],
+  ["writing", "Writing"],
+];
+
+export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+
+/** Filled CEFR cells for one language: [[label, level], ...] */
+export function cefrCells(language) {
+  return CEFR_FIELDS.map(([key, label]) => [label, clean(language[key])]).filter(
+    ([, value]) => Boolean(value)
+  );
+}
+
+/** "Listening B2, Reading C1, …" — used by the text/LaTeX/HTML exports. */
+export function cefrSummary(language) {
+  return cefrCells(language)
+    .map(([label, value]) => `${label} ${value}`)
+    .join(", ");
+}

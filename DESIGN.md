@@ -179,6 +179,10 @@ Rounded-chunky hybrid: cards 14px, fields 9px, chips/pills 999px, number chips 8
 ### Inspection Slip (ATS checklist)
 - Yellow-headed card with ink meter (solid green progress over hatched track), check rows marked by fill blocks.
 
+### Keyword Matcher slip
+- Same slip shell with a cobalt header and white score (`10/14 FOUND`); textarea for the job description; dotted meter + green fill; keyword chips — missing = coral fill with ink text, found = grass fill with white text. Runs client-side; text persists per profile.
+- Europass document: language entries print a five-cell CEFR self-assessment grid (Listening / Reading / Spoken interaction / Spoken production / Writing, A1–C2) with hairline cell borders, mono-free tiny uppercase labels and bold level values.
+
 ### Template Picker
 - Chunky card with two labeled families: Standard (Classic, Modern, Elegant, Compact, LaTeX) and Europass; live 13px mini-specimens; active tab = ink shadow + colored specimen rule; circular accent swatches with double-ring active state.
 

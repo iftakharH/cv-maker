@@ -48,7 +48,7 @@ const FAQS = [
   ],
   [
     "Will ATS systems read my resume?",
-    "That's the point of the app: single-column layout, standard fonts, recognised section headers, plain bullets and exact print margins. For forms that ask you to paste, Export → Copy as plain text gives you clean text.",
+    "That's the point of the app: single-column layout, standard fonts, recognised section headers, plain bullets and exact print margins. For forms that ask you to paste, Export → Copy as plain text gives you clean text — and the Job Keyword Match card compares your resume with any job posting and flags the terms you are missing.",
   ],
   [
     "Can I get a LaTeX file?",

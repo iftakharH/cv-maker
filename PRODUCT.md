@@ -24,7 +24,8 @@ Used during job application sprints; resumes are uploaded to ATS web forms or em
 
 - Landing page (hero, marquee, how-it-works, templates, ATS rationale, FAQ) → builder.
 - Sections: Contact, Summary, Work Experience, Projects, Volunteer Experience, Education, Skills, Languages, Certifications, Awards & Honors, plus user-defined custom sections; every section has a show/hide toggle respected by preview and every export.
-- Six templates in two families — Standard (Classic, Modern, Elegant, Compact, LaTeX with Computer Modern) and Europass (About You / Work Experience / Education and Training / Digital Skills / Language Skills; date-first entries; CEFR and date-format guidance in the form).
+- Six templates in two families — Standard (Classic, Modern, Elegant, Compact, LaTeX with Computer Modern) and Europass (Personal Information, About You, Work Experience, Education and Training, Digital Skills, Language Skills with the five-skill CEFR self-assessment grid A1–C2; date-first entries; MM/YYYY dates converted automatically).
+- Job keyword matcher: paste a job description, extract key terms client-side and flag which are missing from the resume (stored per profile, never exported).
 - Multiple resume profiles (create from current, rename, delete, switch).
 - Repeatable entries with add / remove / duplicate / reorder; comma-tag skills; example resume (common English names, one A4 page).
 - Autosave to localStorage on every change (`cv-maker-store-v2`, migrates legacy `cv-maker-resume-v1`).

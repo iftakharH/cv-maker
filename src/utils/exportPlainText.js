@@ -1,6 +1,16 @@
+import { cefrSummary } from "./europass.js";
+
 const BULLET = "•";
 const DASH = " — ";
 const RANGE = " – ";
+
+const languageLine = (language) => {
+  const base = [clean(language.name), clean(language.proficiency)]
+    .filter(Boolean)
+    .join(DASH);
+  const cefr = cefrSummary(language);
+  return cefr ? `${base} (${cefr})` : base;
+};
 
 const clean = (value) => (value == null ? "" : String(value).trim());
 
@@ -153,16 +163,7 @@ export default function exportPlainText(resume) {
     : (resume.languages || []).filter(hasContent);
   if (languages.length > 0) {
     section("Languages");
-    out.push(
-      languages
-        .map((language) =>
-          [clean(language.name), clean(language.proficiency)]
-            .filter(Boolean)
-            .join(DASH)
-        )
-        .filter(Boolean)
-        .join(", ")
-    );
+    out.push(languages.map(languageLine).filter(Boolean).join(", "));
   }
 
   const certifications = hidden.has("certifications")

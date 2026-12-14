@@ -70,7 +70,16 @@ export default function sampleResume() {
     ],
     languages: [
       { id: makeId(), name: "English", proficiency: "Native" },
-      { id: makeId(), name: "Spanish", proficiency: "Professional (C1)" },
+      {
+        id: makeId(),
+        name: "Spanish",
+        proficiency: "Professional (C1)",
+        listening: "B2",
+        reading: "C1",
+        spokenInteraction: "B2",
+        spokenProduction: "B2",
+        writing: "C1",
+      },
     ],
     certifications: [],
     awards: [],

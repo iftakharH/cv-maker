@@ -3,6 +3,7 @@ import Landing from "./components/Landing.jsx";
 import ResumeForm from "./components/ResumeForm.jsx";
 import ResumePreview from "./components/ResumePreview.jsx";
 import ATSChecklist from "./components/ATSChecklist.jsx";
+import KeywordMatcher from "./components/KeywordMatcher.jsx";
 import TemplatePicker from "./components/TemplatePicker.jsx";
 import Icon from "./components/Icon.jsx";
 import useLocalStorageState from "./hooks/useLocalStorageState.js";
@@ -44,6 +45,7 @@ const blankResume = () => ({
   certifications: [],
   awards: [],
   customSections: [],
+  jobDescription: "",
   design: DEFAULT_DESIGN,
 });
 
@@ -51,6 +53,7 @@ function normalizeDesign(data) {
   const d = (data && data.design) || {};
   return {
     ...data,
+    jobDescription: typeof data.jobDescription === "string" ? data.jobDescription : "",
     design: {
       template: d.template || "classic",
       accent: d.accent || "#000000",
@@ -582,6 +585,10 @@ export default function App() {
       <main className="app-main mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-2">
         <div className="no-print min-w-0 space-y-5">
           <ATSChecklist resume={resume} />
+          <KeywordMatcher
+            resume={resume}
+            onChange={(patch) => setResume({ ...resume, ...patch })}
+          />
           <div className="editor-pane ep-frame">
             <ResumeForm resume={resume} onChange={setResume} />
           </div>
