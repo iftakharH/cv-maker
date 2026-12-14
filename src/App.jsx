@@ -10,6 +10,7 @@ import useLocalStorageState from "./hooks/useLocalStorageState.js";
 import exportPlainText from "./utils/exportPlainText.js";
 import exportLatex from "./utils/exportLatex.js";
 import exportHtml from "./utils/exportHtml.js";
+import exportDocx from "./utils/exportDocx.js";
 import sampleResume from "./utils/sampleResume.js";
 import confetti from "./utils/confetti.js";
 import { atsScore } from "./utils/atsScore.js";
@@ -338,6 +339,15 @@ export default function App() {
     showToast(`Downloaded ${fileNameFor(resume)}.html — open or print in any browser.`);
   };
 
+  const handleDocx = () => {
+    downloadFile(
+      `${fileNameFor(resume)}.docx`,
+      exportDocx(resume),
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    );
+    showToast(`Downloaded ${fileNameFor(resume)}.docx — opens in Word, Google Docs or Pages.`);
+  };
+
   const handleSaveJson = () => {
     const payload = {
       app: "cv-maker",
@@ -518,6 +528,13 @@ export default function App() {
                   <span className="mi-text">
                     <span className="mi-title">Plain text (.txt)</span>
                     <span className="mi-sub">Same text as a file</span>
+                  </span>
+                </button>
+                <button type="button" role="menuitem" className="menu-item" onClick={afterMenu(handleDocx)}>
+                  <Icon name="doc" size={16} />
+                  <span className="mi-text">
+                    <span className="mi-title">Word document (.docx)</span>
+                    <span className="mi-sub">Editable in Word, Google Docs or Pages</span>
                   </span>
                 </button>
                 <button type="button" role="menuitem" className="menu-item" onClick={afterMenu(handleTex)}>

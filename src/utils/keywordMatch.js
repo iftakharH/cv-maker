@@ -182,13 +182,27 @@ export function matchKeywords(resumeText, keywords) {
     .replace(/[’]/g, "'");
 
   return keywords.map(({ term, key }) => {
-    const body = key
-      .split(" ")
-      .map((word) => escapeRe(word))
+    const words = key.split(" ");
+    const wordPattern = (word, isLastWord) => {
+      const segments = word.split("/");
+      return segments
+        .map((segment, index) => {
+          const isLast = isLastWord && index === segments.length - 1;
+          const escaped = escapeRe(segment);
+          if (!isLast) return escaped;
+          if (segment.length > 3 && segment.endsWith("s") && !segment.endsWith("ss")) {
+            return `${escapeRe(segment.slice(0, -1))}s?`;
+          }
+          return `${escaped}(?:s|es)?`;
+        })
+        .join("[\\s\\-/]+");
+    };
+    const body = words
+      .map((word, index) => wordPattern(word, index === words.length - 1))
       .join("[\\s\\-/]+");
     let found = false;
     try {
-      const re = new RegExp(`(?:^|[^a-z0-9+#])${body}(?:s|es)?(?![a-z0-9])`, "i");
+      const re = new RegExp(`(?:^|[^a-z0-9+#])${body}(?![a-z0-9])`, "i");
       found = re.test(hay);
     } catch {
       found = hay.includes(key);

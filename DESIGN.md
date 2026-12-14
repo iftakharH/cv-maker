@@ -181,6 +181,7 @@ Rounded-chunky hybrid: cards 14px, fields 9px, chips/pills 999px, number chips 8
 
 ### Keyword Matcher slip
 - Same slip shell with a cobalt header and white score (`10/14 FOUND`); textarea for the job description; dotted meter + green fill; keyword chips — missing = coral fill with ink text, found = grass fill with white text. Runs client-side; text persists per profile.
+- One-page fit pill floats at the top-left of the preview stage: grass pill `FITS ONE A4 PAGE`, coral pill `OVER ONE A4 PAGE BY {mm} MM — TRIM A BULLET OR TRY COMPACT`; measured live with a ResizeObserver against 297mm, hidden in print.
 - Europass document: language entries print a five-cell CEFR self-assessment grid (Listening / Reading / Spoken interaction / Spoken production / Writing, A1–C2) with hairline cell borders, mono-free tiny uppercase labels and bold level values.
 
 ### Template Picker

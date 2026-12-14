@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { formatRange } from "../utils/exportPlainText.js";
 import { epDate, epRange, cefrCells } from "../utils/europass.js";
 import { templateById } from "../utils/templates.js";
@@ -105,11 +106,41 @@ export default function ResumePreview({ resume }) {
   const entryLine = (parts, separator) =>
     parts.map(clean).filter(Boolean).join(separator);
 
+  const paperRef = useRef(null);
+  const [overflowPx, setOverflowPx] = useState(0);
+
+  useEffect(() => {
+    const el = paperRef.current;
+    if (!el) return undefined;
+    const A4_PX = (297 / 25.4) * 96;
+    const measure = () => {
+      const over = Math.max(0, Math.round(el.offsetHeight - A4_PX));
+      setOverflowPx((prev) => (prev === over ? prev : over));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const overMm = Math.round(overflowPx / (96 / 25.4));
+
   return (
-    <div
-      className={`resume-paper tpl-${design.template} mx-auto w-full max-w-[210mm] min-h-[297mm] bg-white p-6 text-[13px] leading-relaxed sm:p-[15mm]`}
-      style={{ "--accent": design.accent }}
-    >
+    <>
+      <div
+        className={`fit-pill no-print ${overflowPx > 0 ? "over" : "ok"}`}
+        role="status"
+        title="Live height check against one A4 page — matches the PDF export"
+      >
+        {overflowPx > 0
+          ? `OVER ONE A4 PAGE BY ${overMm} MM — TRIM A BULLET OR TRY COMPACT`
+          : "FITS ONE A4 PAGE"}
+      </div>
+      <div
+        ref={paperRef}
+        className={`resume-paper tpl-${design.template} mx-auto w-full max-w-[210mm] min-h-[297mm] bg-white p-6 text-[13px] leading-relaxed sm:p-[15mm]`}
+        style={{ "--accent": design.accent }}
+      >
       {isEmpty && (
         <p className="no-print mb-6 rounded-md border border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">
           Start filling in the form — your resume preview will appear here.
@@ -357,10 +388,11 @@ export default function ResumePreview({ resume }) {
                 bullets={bulletLines(entry.description)}
               />
             )
-          )}
+         )}
         </div>
       ))}
-    </div>
+      </div>
+    </>
   );
 }
 

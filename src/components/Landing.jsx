@@ -121,7 +121,7 @@ export default function Landing({ onEnter }) {
             <div className="lp-trust">
               <span className="lp-chip">No signup</span>
               <span className="lp-chip">Autosaves locally</span>
-              <span className="lp-chip">PDF · LaTeX · HTML · TXT</span>
+              <span className="lp-chip">PDF · DOCX · LaTeX · HTML · TXT</span>
               <span className="lp-chip">Live ATS checklist</span>
             </div>
           </div>
@@ -181,8 +181,8 @@ export default function Landing({ onEnter }) {
               <span className="n">3</span>
               <h3>Export and apply</h3>
               <p>
-                PDF with exact A4 margins, plus LaTeX, HTML and plain text for
-                pasting straight into application forms.
+                PDF with exact A4 margins, a live one-page height check, plus
+                Word, LaTeX, HTML and plain text for application forms.
               </p>
             </div>
           </div>

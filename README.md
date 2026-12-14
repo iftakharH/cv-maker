@@ -11,7 +11,8 @@ Build a clean, single-column, ATS-parseable resume in minutes — entirely in yo
   - *Europass:* the EU-standard **Europass** structure — Curriculum Vitae title, personal-information block, date-first entries, "Education and Training", "Language Skills" with the **five-skill CEFR self-assessment grid** (Listening, Reading, Spoken interaction, Spoken production, Writing — A1 to C2)
   - All single-column and ATS-parseable, with an accent-color picker (5 colors, black default)
 - **Job keyword matcher** — paste a job description to see which key terms your resume already covers and which are missing (runs entirely in your browser; never leaves the page)
-- **Full export suite:** PDF (print dialog), plain-text copy + `.txt`, **compilable LaTeX `.tex`**, standalone **`.html`**, and **`.json` save/load backups**
+- **Full export suite:** PDF (print dialog), plain-text copy + `.txt`, **Word `.docx`** (built in the browser, no libraries), **compilable LaTeX `.tex`**, standalone **`.html`**, and **`.json` save/load backups**
+- **One-page indicator** — the preview shows live whether your resume fits one A4 page, or exactly how many millimetres over it is
 - Sections: Contact Info, Summary, Work Experience, Projects, Volunteer Experience, Education, Skills, Languages, Certifications, Awards & Honors
 - Custom sections for publications, memberships, interests, conferences, or any field-specific content
 - **Multiple resume profiles** — keep several resume variants side by side and switch between them
@@ -52,6 +53,14 @@ Open http://localhost:5173 and start building your resume.
 npm run build    # outputs a static site to dist/
 npm run preview  # serves the production build locally for a final check
 ```
+
+## Testing
+
+```bash
+npm test
+```
+
+Runs the Vitest suite covering the ATS scoring, section-completeness logic, all five exporters (plain text, LaTeX, HTML, DOCX, backups), Europass date and CEFR helpers, and the job keyword matcher.
 
 ## Deploying for free
 

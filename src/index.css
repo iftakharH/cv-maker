@@ -1236,6 +1236,31 @@ textarea.inp {
   z-index: 1;
 }
 
+.fit-pill {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  z-index: 6;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 5px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.fit-pill.ok {
+  background: var(--grass);
+  color: #fff;
+}
+
+.fit-pill.over {
+  background: var(--coral);
+  color: var(--ink);
+}
+
 /* ============================================================
    The resume document — templates (screen and print)
    ============================================================ */

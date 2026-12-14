@@ -87,7 +87,7 @@ export function atsScore(resume, hiddenSections) {
     checks,
     passed,
     total,
-    pct: Math.round((passed / total) * 100),
-    complete: passed === total,
+    pct: total ? Math.round((passed / total) * 100) : 0,
+    complete: total > 0 && passed === total,
   };
 }
