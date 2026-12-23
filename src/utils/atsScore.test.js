@@ -27,6 +27,15 @@ describe("atsScore", () => {
     expect(labels.some((t) => t.includes("work experience"))).toBe(true);
   });
 
+  it("tags each check with its target section", () => {
+    const checks = atsChecks(sampleResume(), []);
+    expect(checks[0].section).toBe("contact");
+    expect(checks.find((c) => c.text.includes("professional summary")).section).toBe("summary");
+    expect(checks.find((c) => c.text.includes("work experience")).section).toBe("experience");
+    expect(checks.find((c) => c.text.includes("education entry")).section).toBe("education");
+    expect(checks.find((c) => c.text.includes("relevant skills")).section).toBe("skills");
+  });
+
   it("never divides by zero when everything is hidden", () => {
     const score = atsScore(sampleResume(), [
       "contact",

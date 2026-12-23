@@ -4,6 +4,8 @@ import ResumeForm from "./components/ResumeForm.jsx";
 import ResumePreview from "./components/ResumePreview.jsx";
 import ATSChecklist from "./components/ATSChecklist.jsx";
 import KeywordMatcher from "./components/KeywordMatcher.jsx";
+import WelcomeCard from "./components/WelcomeCard.jsx";
+import SectionNav from "./components/SectionNav.jsx";
 import TemplatePicker from "./components/TemplatePicker.jsx";
 import Icon from "./components/Icon.jsx";
 import useLocalStorageState from "./hooks/useLocalStorageState.js";
@@ -157,9 +159,14 @@ export default function App() {
   const [copyState, setCopyState] = useState("idle");
   const [openMenu, setOpenMenu] = useState(null); // null | "profile" | "export"
   const [toast, setToast] = useState("");
+  const [mobilePane, setMobilePane] = useState("edit"); // edit | preview (small screens)
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+  const [savedTick, setSavedTick] = useState(0);
   const toastTimer = useRef(null);
   const fileRef = useRef(null);
   const bandRef = useRef(null);
+  const lastDataRef = useRef(null);
+  const celebrateRef = useRef(null);
 
   const profiles = store.profiles || [];
   const activeId = store.activeId || (profiles[0] && profiles[0].id);
@@ -216,6 +223,55 @@ export default function App() {
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(""), 2600);
   };
+
+  /* Autosave feedback: a small SAVED tick flashes once edits settle */
+  useEffect(() => {
+    const data = active ? active.data : null;
+    if (view !== "builder") {
+      lastDataRef.current = data;
+      return undefined;
+    }
+    if (lastDataRef.current === null || lastDataRef.current === data) {
+      lastDataRef.current = data;
+      return undefined;
+    }
+    lastDataRef.current = data;
+    const timer = window.setTimeout(() => setSavedTick((n) => n + 1), 350);
+    return () => window.clearTimeout(timer);
+  }, [active ? active.data : null, view]);
+
+  /* Celebrate the first time this profile reaches 8/8 READY */
+  useEffect(() => {
+    const prev = celebrateRef.current;
+    if (!prev) {
+      celebrateRef.current = { complete: score.complete, profile: activeId };
+      return;
+    }
+    if (
+      view === "builder" &&
+      prev.profile === activeId &&
+      !prev.complete &&
+      score.complete
+    ) {
+      confetti();
+      showToast("8/8 — ATS READY! Every check passed. Export when you're ready.");
+    }
+    celebrateRef.current = { complete: score.complete, profile: activeId };
+  }, [score.complete, activeId, view]);
+
+  const goToSection = (key) => {
+    const el = document.getElementById(`plate-${key}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(() => {
+      const target =
+        el.querySelector("input:not([type=file]):not([type=checkbox]), textarea, select") ||
+        el.querySelector("button.addbtn");
+      if (target) target.focus({ preventScroll: true });
+    }, 380);
+  };
+
+  const showWelcome = !resumeHasContent(resume) && !welcomeDismissed;
 
   const setResume = (data) => {
     setStore({
@@ -597,16 +653,54 @@ export default function App() {
             tabIndex={-1}
           />
         </div>
+        <div className="band-stripes" aria-hidden="true" />
       </header>
 
-      <main className="app-main mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-2">
-        <div className="no-print min-w-0 space-y-5">
-          <ATSChecklist resume={resume} />
+      <main
+        className={`app-main mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-2 ${
+          mobilePane === "preview" ? "pane-preview" : "pane-edit"
+        }`}
+      >
+        <div className="pane-toggle no-print" role="tablist" aria-label="Switch between editing and preview">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobilePane === "edit"}
+            className={mobilePane === "edit" ? "on" : ""}
+            onClick={() => setMobilePane("edit")}
+          >
+            <Icon name="pen" size={14} />
+            Edit
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobilePane === "preview"}
+            className={mobilePane === "preview" ? "on" : ""}
+            onClick={() => setMobilePane("preview")}
+          >
+            <Icon name="eyeOpen" size={14} />
+            Preview
+          </button>
+        </div>
+
+        <div className="editor-col no-print min-w-0 space-y-5">
+          {showWelcome && (
+            <WelcomeCard
+              onExample={handleLoadExample}
+              onBlank={() => {
+                setWelcomeDismissed(true);
+                goToSection("contact");
+              }}
+            />
+          )}
+          <ATSChecklist resume={resume} onGo={goToSection} />
           <KeywordMatcher
             resume={resume}
             onChange={(patch) => setResume({ ...resume, ...patch })}
           />
           <div className="editor-pane ep-frame">
+            <SectionNav resume={resume} />
             <ResumeForm resume={resume} onChange={setResume} />
           </div>
         </div>
@@ -625,6 +719,12 @@ export default function App() {
       <footer className="app-footer no-print py-3">
         OPEN SOURCE · MIT · YOUR DATA NEVER LEAVES THIS BROWSER
       </footer>
+
+      {savedTick > 0 && (
+        <div className="saved-tick no-print" key={savedTick} role="status" aria-live="polite">
+          <Icon name="check" size={12} /> SAVED
+        </div>
+      )}
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">

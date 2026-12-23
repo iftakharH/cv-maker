@@ -4,8 +4,11 @@ Build a clean, single-column, ATS-parseable resume in minutes — entirely in yo
 
 ## Features
 
-- Animated, colorful landing page → one click into the builder
-- Live side-by-side form and resume preview (stacked on mobile)
+- Animated, colorful landing page with a **live try-it demo** — type your name and job title and watch the demo CV update — plus scroll-reveal motion and a one-click share button
+- Live side-by-side form and resume preview (stacked on mobile, with an **Edit / Preview toggle** pill on phones)
+- **Section navigator rail** — jump to any of the 11 plates and see completeness dots at a glance
+- **Next-step nudge** — the ATS checklist highlights one next best action with a "Go to section" jump, and celebrates the first time you reach 8/8 READY
+- **First-run welcome card** — start blank or load the one-page example; a SAVED tick confirms autosave as you type
 - **6 resume templates in two families:**
   - *Standard:* Classic, Modern (accent headers), Elegant (serif), Compact (dense), **LaTeX** (real Computer Modern typeface)
   - *Europass:* the EU-standard **Europass** structure — Curriculum Vitae title, personal-information block, date-first entries, "Education and Training", "Language Skills" with the **five-skill CEFR self-assessment grid** (Listening, Reading, Spoken interaction, Spoken production, Writing — A1 to C2)

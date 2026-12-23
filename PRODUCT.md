@@ -30,7 +30,7 @@ Used during job application sprints; resumes are uploaded to ATS web forms or em
 - Repeatable entries with add / remove / duplicate / reorder; comma-tag skills; example resume (common English names, one A4 page).
 - Autosave to localStorage on every change (`cv-maker-store-v2`, migrates legacy `cv-maker-resume-v1`).
 - Exports via an Export dropdown: PDF (browser print-to-PDF, A4, 15 mm baked margins), copy plain text, `.txt`, Word `.docx` (generated client-side from a hand-written OOXML + stored ZIP), LaTeX `.tex`, standalone `.html`, `.json` backup save/load (load confirms before overwriting).
-- Live ATS readiness checklist; live one-page fit indicator (exact millimetres over A4); job keyword matcher; confetti + toast on export.
+- Live ATS readiness checklist with a next-best-step nudge (one prioritized action that scrolls to and focuses the right field) and confetti when a profile first reaches 8/8 READY; live one-page fit indicator (exact millimetres over A4); job keyword matcher; section navigator rail with completeness dots; first-run welcome card; SAVED tick on autosave; mobile Edit/Preview toggle; landing try-it demo (visitor types a name and role into the demo CV); confetti + toast on export.
 - Hard constraints (binding): 100% client-side — no backend, database, accounts, or tracking; resume output stays ATS-parseable: single column, standard fonts, recognised section headers (Europass names inside the Europass template), plain bullets, no images or tables; static site deployable free (Vercel / Netlify / GitHub Pages).
 
 ## Brand Commitments

@@ -177,9 +177,10 @@ function blankEntry() {
   };
 }
 
-function Plate({ num, accent, title, hint, level, hidden, onToggleHidden, children }) {
+function Plate({ sectionKey, num, accent, title, hint, level, hidden, onToggleHidden, children }) {
   return (
     <section
+      id={`plate-${sectionKey}`}
       className={`plate ${level !== "empty" ? "has-data" : ""} ${hidden ? "is-hidden" : ""}`}
       data-accent={accent}
       style={hidden ? { opacity: 0.65 } : undefined}
@@ -271,7 +272,7 @@ export default function ResumeForm({ resume, onChange }) {
 
   return (
     <div className="plates">
-      <Plate num="01" accent="0" title="Contact Info" level={levels.contact}
+      <Plate sectionKey="contact" num="01" accent="0" title="Contact Info" level={levels.contact}
         hidden={hidden.has("contact")} onToggleHidden={() => toggleHidden("contact")}
         hint="Name, email and phone are what ATS parsers scan first.">
         <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
@@ -299,7 +300,7 @@ export default function ResumeForm({ resume, onChange }) {
         </div>
       </Plate>
 
-      <Plate num="02" accent="1" title="Summary" level={levels.summary}
+      <Plate sectionKey="summary" num="02" accent="1" title="Summary" level={levels.summary}
         hidden={hidden.has("summary")} onToggleHidden={() => toggleHidden("summary")}
         hint={hint(
           "2–3 sentences: who you are, your strongest skills, what you're aiming for.",
@@ -316,7 +317,7 @@ export default function ResumeForm({ resume, onChange }) {
         />
       </Plate>
 
-      <Plate num="03" accent="2" title="Work Experience" level={levels.experience}
+      <Plate sectionKey="experience" num="03" accent="2" title="Work Experience" level={levels.experience}
         hidden={hidden.has("experience")} onToggleHidden={() => toggleHidden("experience")}
         hint={hint(
           "Most recent job first. Dates like “Mar 2022” parse best — start each bullet with an action verb.",
@@ -335,7 +336,7 @@ export default function ResumeForm({ resume, onChange }) {
         />
       </Plate>
 
-      <Plate num="04" accent="3" title="Projects" level={levels.projects}
+      <Plate sectionKey="projects" num="04" accent="3" title="Projects" level={levels.projects}
         hidden={hidden.has("projects")} onToggleHidden={() => toggleHidden("projects")}
         hint="Side projects, portfolios, research — anything that proves the skills in practice.">
         <SectionEditor
@@ -349,7 +350,7 @@ export default function ResumeForm({ resume, onChange }) {
         />
       </Plate>
 
-      <Plate num="05" accent="4" title="Volunteer Experience" level={levels.volunteer}
+      <Plate sectionKey="volunteer" num="05" accent="4" title="Volunteer Experience" level={levels.volunteer}
         hidden={hidden.has("volunteer")} onToggleHidden={() => toggleHidden("volunteer")}
         hint="Community, nonprofit, or association work — same structure as a job.">
         <SectionEditor
@@ -367,7 +368,7 @@ export default function ResumeForm({ resume, onChange }) {
         />
       </Plate>
 
-      <Plate num="06" accent="0" title="Education" level={levels.education}
+      <Plate sectionKey="education" num="06" accent="0" title="Education" level={levels.education}
         hidden={hidden.has("education")} onToggleHidden={() => toggleHidden("education")}
         hint={hint(
           "Most recent or highest first. Honours and coursework go in Details.",
@@ -384,7 +385,7 @@ export default function ResumeForm({ resume, onChange }) {
         />
       </Plate>
 
-      <Plate num="07" accent="1" title="Skills" level={levels.skills}
+      <Plate sectionKey="skills" num="07" accent="1" title="Skills" level={levels.skills}
         hidden={hidden.has("skills")} onToggleHidden={() => toggleHidden("skills")}
         hint={hint(
           "Comma-separated. These become one clean, parseable line.",
@@ -409,7 +410,7 @@ export default function ResumeForm({ resume, onChange }) {
         )}
       </Plate>
 
-      <Plate num="08" accent="2" title="Languages" level={levels.languages}
+      <Plate sectionKey="languages" num="08" accent="2" title="Languages" level={levels.languages}
         hidden={hidden.has("languages")} onToggleHidden={() => toggleHidden("languages")}
         hint={hint(
           "Language plus honest proficiency — recruiters and ATS both read this block.",
@@ -427,7 +428,7 @@ export default function ResumeForm({ resume, onChange }) {
         />
       </Plate>
 
-      <Plate num="09" accent="3" title="Certifications" level={levels.certifications}
+      <Plate sectionKey="certifications" num="09" accent="3" title="Certifications" level={levels.certifications}
         hidden={hidden.has("certifications")} onToggleHidden={() => toggleHidden("certifications")}
         hint="Licences and certificates with issuer and year.">
         <SectionEditor
@@ -442,7 +443,7 @@ export default function ResumeForm({ resume, onChange }) {
         />
       </Plate>
 
-      <Plate num="10" accent="4" title="Awards & Honors" level={levels.awards}
+      <Plate sectionKey="awards" num="10" accent="4" title="Awards & Honors" level={levels.awards}
         hidden={hidden.has("awards")} onToggleHidden={() => toggleHidden("awards")}
         hint="Recognition, scholarships, competition results.">
         <SectionEditor
@@ -457,7 +458,7 @@ export default function ResumeForm({ resume, onChange }) {
         />
       </Plate>
 
-      <Plate num="11" accent="0" title="Custom Sections" level={levels.custom}
+      <Plate sectionKey="custom" num="11" accent="0" title="Custom Sections" level={levels.custom}
         hidden={hidden.has("custom")} onToggleHidden={() => toggleHidden("custom")}
         hint="Anything your field expects that has no plate above.">
         <CustomSectionsEditor

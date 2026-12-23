@@ -36,9 +36,9 @@ export function atsChecks(resume, hiddenSections = []) {
 
   if (!hidden.has("contact")) {
     checks.push(
-      { ok: Boolean(clean(c.fullName)), text: "Add your full name" },
-      { ok: EMAIL_RE.test(clean(c.email)), text: "Add a valid email address" },
-      { ok: Boolean(clean(c.phone)), text: "Add a phone number" }
+      { ok: Boolean(clean(c.fullName)), text: "Add your full name", section: "contact" },
+      { ok: EMAIL_RE.test(clean(c.email)), text: "Add a valid email address", section: "contact" },
+      { ok: Boolean(clean(c.phone)), text: "Add a phone number", section: "contact" }
     );
   }
 
@@ -46,6 +46,7 @@ export function atsChecks(resume, hiddenSections = []) {
     checks.push({
       ok: summary.length >= 40,
       text: "Write a professional summary (2–3 sentences)",
+      section: "summary",
     });
   }
 
@@ -55,10 +56,12 @@ export function atsChecks(resume, hiddenSections = []) {
         experience.length > 0 &&
         experience.every((e) => clean(e.role) && clean(e.company)),
       text: "Add work experience with job title and company",
+      section: "experience",
     });
     checks.push({
       ok: experience.length > 0 && experience.every((e) => bulletCount(e) >= 2),
       text: "Give every job at least 2 achievement bullets",
+      section: "experience",
     });
   }
 
@@ -66,6 +69,7 @@ export function atsChecks(resume, hiddenSections = []) {
     checks.push({
       ok: education.length > 0,
       text: "Add at least one education entry",
+      section: "education",
     });
   }
 
@@ -73,6 +77,7 @@ export function atsChecks(resume, hiddenSections = []) {
     checks.push({
       ok: skills >= 5,
       text: "List at least 5 relevant skills",
+      section: "skills",
     });
   }
 

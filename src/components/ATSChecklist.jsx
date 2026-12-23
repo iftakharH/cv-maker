@@ -1,12 +1,15 @@
 import { atsScore } from "../utils/atsScore.js";
+import Icon from "./Icon.jsx";
 
 /**
  * The ATS inspection slip: live readiness with the shared score,
  * pass/todo marked by solid and hatched fills (drawn, not glyphs).
+ * Highlights the single next best action with a jump button.
  */
-export default function ATSChecklist({ resume }) {
+export default function ATSChecklist({ resume, onGo }) {
   const hiddenSections = (resume.design || {}).hiddenSections || [];
   const { checks, passed, total, pct, complete } = atsScore(resume, hiddenSections);
+  const next = checks.find((check) => !check.ok);
 
   return (
     <section className="slip">
@@ -20,6 +23,21 @@ export default function ATSChecklist({ resume }) {
       <div className="meter" style={{ marginTop: 12 }}>
         <i style={{ width: `${pct}%` }} />
       </div>
+
+      {next && onGo && (
+        <div className="nudge">
+          <span className="nudge-label">NEXT BEST STEP</span>
+          <p className="nudge-text">{next.text}</p>
+          <button
+            type="button"
+            className="addbtn nudge-btn"
+            onClick={() => onGo(next.section)}
+          >
+            Go to section
+            <Icon name="down" size={12} className="nudge-arrow" />
+          </button>
+        </div>
+      )}
 
       <ul className="chk-list" style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {checks.map((check) => (

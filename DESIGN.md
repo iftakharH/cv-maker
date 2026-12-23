@@ -191,6 +191,16 @@ Rounded-chunky hybrid: cards 14px, fields 9px, chips/pills 999px, number chips 8
 - **Style:** white fill, 2px ink-tinted border, 9px radius
 - **Focus:** ink border + inset ring + offset tint shadow; coral caret
 
+### Engagement layer
+- **Band stripes**: a 6px repeating cobalt/coral/yellow/grass strip under the header band (hidden in print); the band height stays measured via `--band-h`, so sticky offsets follow automatically.
+- **Section rail** (inside the editor frame, sticky under the band): 11 pill chips with colored number badges (same accent cycle as the plates), a state square (grass = complete, yellow = partial, outlined = empty) and a yellow active ring; hidden sections dim to 45%. Wraps to two rows on desktop, becomes a single horizontal-scroll row (static) under 1024px.
+- **Next-step nudge** (inside the ATS slip): cream inset card with a cobalt mono `NEXT BEST STEP` label, the check text and a yellow "Go to section" pill whose chevron points right.
+- **Welcome card** (first run, empty profile): cobalt block with a coral corner disc, yellow kicker chip, yellow primary button and a yellow mono footnote.
+- **Saved tick**: fixed bottom-right white pill with a grass check, pops in and fades after 1.9s.
+- **Mobile pane toggle**: fixed bottom-center segmented pill (Edit / Preview); active segment is cobalt with white label.
+- **Landing try-it**: white chunky card under the hero chips; inputs focus to yellow and drive the demo sheet's name/role, which re-enter with a 260ms pop.
+- **Motion**: chunky buttons lift 2px (shadow grows to 5px) on hover and press flat on click; plates lift 2px on hover unless focused; landing sections reveal with a 22px rise and their cards pop in with 70ms staggers; headings carry cobalt words or yellow marker underlines; the closing cobalt band carries a dot texture.
+
 ### Landing stage
 - Tilted coral/yellow blocks (3px ink border, sway animation), the floating sheet (wiggle), starburst badge (clip-path, stamp-in), sticker chips (hard shadows), scrolling marquee ribbon (16s linear loop).
 

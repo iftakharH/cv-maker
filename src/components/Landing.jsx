@@ -1,32 +1,41 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-const SHEET = (
-  <div className="lp-sheet">
-    <h3>Jane Doe</h3>
-    <div className="jt">Senior Product Designer</div>
-    <div className="ct">San Francisco, CA • +1 415 555 0199 • jane.doe@email.com</div>
-    <div className="sh">SUMMARY</div>
-    <p className="tx">Product designer with 7 years shipping data-heavy B2B tools; led the design system adopted by 40+ engineers.</p>
-    <div className="sh">WORK EXPERIENCE</div>
-    <div className="jr">
-      <b>Senior Product Designer — Acme Corp</b>
-      <div className="m">San Francisco | Mar 2022 – Present</div>
-      <ul>
-        <li>Redesigned the analytics suite; weekly usage up 34%.</li>
-        <li>Built the company design system used by 40+ engineers.</li>
-      </ul>
+function DemoSheet({ name, role }) {
+  const displayName = name.trim() || "Jane Doe";
+  const displayRole = role.trim() || "Senior Product Designer";
+
+  return (
+    <div className="lp-sheet">
+      <h3 key={displayName} className="lp-sheet-name">
+        {displayName}
+      </h3>
+      <div key={displayRole} className="jt lp-sheet-role">
+        {displayRole}
+      </div>
+      <div className="ct">San Francisco, CA • +1 415 555 0199 • jane.doe@email.com</div>
+      <div className="sh">SUMMARY</div>
+      <p className="tx">Product designer with 7 years shipping data-heavy B2B tools; led the design system adopted by 40+ engineers.</p>
+      <div className="sh">WORK EXPERIENCE</div>
+      <div className="jr">
+        <b>Senior Product Designer — Acme Corp</b>
+        <div className="m">San Francisco | Mar 2022 – Present</div>
+        <ul>
+          <li>Redesigned the analytics suite; weekly usage up 34%.</li>
+          <li>Built the company design system used by 40+ engineers.</li>
+        </ul>
+      </div>
+      <div className="sh">EDUCATION</div>
+      <div className="jr">
+        <b>BA Interaction Design — University of Michigan</b>
+        <div className="m">Ann Arbor, MI | 2015 – 2019</div>
+      </div>
+      <div className="sh">SKILLS</div>
+      <p className="tx">Figma, Design Systems, Prototyping, User Research, HTML/CSS, Accessibility</p>
+      <div className="sh">LANGUAGES</div>
+      <p className="tx">English — Native, Spanish — Professional (C1)</p>
     </div>
-    <div className="sh">EDUCATION</div>
-    <div className="jr">
-      <b>BA Interaction Design — University of Michigan</b>
-      <div className="m">Ann Arbor, MI | 2015 – 2019</div>
-    </div>
-    <div className="sh">SKILLS</div>
-    <p className="tx">Figma, Design Systems, Prototyping, User Research, HTML/CSS, Accessibility</p>
-    <div className="sh">LANGUAGES</div>
-    <p className="tx">English — Native, Spanish — Professional (C1)</p>
-  </div>
-);
+  );
+}
 
 const TEMPLATES = [
   { id: 0, name: "Classic", desc: "The timeless standard — bold headers, clean rules.", color: "#2743E3" },
@@ -66,6 +75,36 @@ const FAQS = [
 
 export default function Landing({ onEnter }) {
   const [shared, setShared] = useState(false);
+  const [demoName, setDemoName] = useState("");
+  const [demoRole, setDemoRole] = useState("");
+
+  useEffect(() => {
+    const root = document.querySelector(".lp");
+    if (!root) return undefined;
+    const items = Array.from(root.querySelectorAll(".reveal"));
+    if (
+      items.length === 0 ||
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      items.forEach((el) => el.classList.add("in"));
+      return undefined;
+    }
+    root.classList.add("reveal-ready");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.06 }
+    );
+    items.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const handleShare = async () => {
     const url = window.location.origin + window.location.pathname;
@@ -124,13 +163,34 @@ export default function Landing({ onEnter }) {
               <span className="lp-chip">PDF · DOCX · LaTeX · HTML · TXT</span>
               <span className="lp-chip">Live ATS checklist</span>
             </div>
+            <div className="lp-try">
+              <span className="lp-try-label">TRY IT — TYPE AND WATCH THE CV</span>
+              <div className="lp-try-fields">
+                <input
+                  type="text"
+                  value={demoName}
+                  onChange={(event) => setDemoName(event.target.value.slice(0, 26))}
+                  placeholder="Your name"
+                  aria-label="Your name for the live demo resume"
+                />
+                <input
+                  type="text"
+                  value={demoRole}
+                  onChange={(event) => setDemoRole(event.target.value.slice(0, 32))}
+                  placeholder="Your job title"
+                  aria-label="Your job title for the live demo resume"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="lp-stage">
             <div className="lp-block lp-b2" />
             <div className="lp-block lp-b1" />
             <span className="lp-badge">100%<br />PRIVATE</span>
-            <div className="lp-sheetwrap">{SHEET}</div>
+            <div className="lp-sheetwrap">
+              <DemoSheet name={demoName} role={demoRole} />
+            </div>
             <div className="lp-stickers">
               <span className="lp-sticker">ATS 8/8 ✓</span>
               <span className="lp-sticker g">PDF READY</span>
@@ -152,9 +212,11 @@ export default function Landing({ onEnter }) {
           </div>
         </div>
 
-        <section className="lp-section" id="lp-how">
+        <section className="lp-section reveal" id="lp-how">
           <span className="lp-kicker">HOW IT WORKS</span>
-          <h2 className="lp-h2">Three steps, one sitting.</h2>
+          <h2 className="lp-h2">
+            Three steps, <span className="h2-mark">one sitting.</span>
+          </h2>
           <p className="lp-lead">
             No tutorials, no templates to fight. Fill, pick, export — most people
             finish in under 20 minutes, with the checklist and live preview keeping
@@ -188,9 +250,11 @@ export default function Landing({ onEnter }) {
           </div>
         </section>
 
-        <section className="lp-section" id="lp-templates">
+        <section className="lp-section reveal" id="lp-templates">
           <span className="lp-kicker">TEMPLATES</span>
-          <h2 className="lp-h2">Six templates. Every audience.</h2>
+          <h2 className="lp-h2">
+            Six templates. <span className="h2-blue">Every audience.</span>
+          </h2>
           <p className="lp-lead">
             Standard templates for every sector, a faithful Europass structure
             for EU-standard applications, and a LaTeX look for academia — all
@@ -209,9 +273,11 @@ export default function Landing({ onEnter }) {
           </div>
         </section>
 
-        <section className="lp-section" id="lp-ats">
+        <section className="lp-section reveal" id="lp-ats">
           <span className="lp-kicker">WHY IT WORKS</span>
-          <h2 className="lp-h2">Built for the robots that read first.</h2>
+          <h2 className="lp-h2">
+            Built for the <span className="h2-blue">robots</span> that read first.
+          </h2>
           <p className="lp-lead">
             Applicant Tracking Systems reject before a human ever looks. Every
             template here is engineered to be parsed cleanly.
@@ -248,11 +314,13 @@ export default function Landing({ onEnter }) {
           </p>
         </section>
 
-        <section className="lp-section" id="lp-faq">
+        <section className="lp-section reveal" id="lp-faq">
           <div className="lp-faq-layout">
             <div className="lp-faq-intro">
               <span className="lp-kicker">FAQ</span>
-              <h2 className="lp-h2">Straight answers.</h2>
+              <h2 className="lp-h2">
+                Straight <span className="h2-mark">answers.</span>
+              </h2>
               <p className="lp-lead">
                 Everything people usually ask before their first download. Still
                 unsure? The builder is free — try it, there is nothing to cancel.
@@ -277,10 +345,12 @@ export default function Landing({ onEnter }) {
           </div>
         </section>
 
-        <section className="lp-final">
+        <section className="lp-final reveal">
           <div className="lp-final-copy">
             <span className="lp-kicker">ONE SITTING · ONE PAGE · ONE PDF</span>
-            <h2>Your next resume is 20 minutes away.</h2>
+            <h2>
+              Your next resume is <span className="h2-final">20 minutes away.</span>
+            </h2>
             <p>
               Start blank or load the example — the numbered sections, live ATS
               checklist and exact-margin export do the rest. No account, no
