@@ -466,13 +466,22 @@ export default function App() {
   };
 
   if (view === "landing") {
-    return <Landing onEnter={() => setView("builder")} />;
+    return (
+      <Landing
+        onEnter={(templateId) => {
+          if (templateId && design.template !== templateId) {
+            setResume({ ...resume, design: { ...design, template: templateId } });
+          }
+          setView("builder");
+        }}
+      />
+    );
   }
 
   return (
     <div className="app-shell flex min-h-screen flex-col">
       <header className="band no-print" ref={bandRef}>
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-2.5 gap-y-2 px-4 py-2.5">
+        <div className="band-inner">
           <button
             type="button"
             className="wordmark"
@@ -483,8 +492,8 @@ export default function App() {
               CV
             </span>
             <span className="wordmark-text">CV Maker</span>
-            <span className="wordmark-tag">RESUME WORKS</span>
           </button>
+          <span className="band-divider" aria-hidden="true" />
 
           <div className="menu-wrap">
             <button
@@ -500,7 +509,7 @@ export default function App() {
             </button>
             {openMenu === "profile" && (
               <div className="pop-menu profile-menu" role="menu" aria-label="Resume profiles">
-                <div className="menu-label" role="presentation">PROFILES</div>
+                <div className="menu-label" role="presentation">Profiles</div>
                 {profiles.map((p) => (
                   <button
                     key={p.id}
@@ -544,14 +553,15 @@ export default function App() {
           </div>
 
           <span className="flex-1" />
-          <span className="band-readout">
+          <span className={`band-readout ${score.complete ? "ready" : ""}`}>
+            <i aria-hidden="true" />
             ATS <b>{score.passed}/{score.total}</b>
-            {score.complete ? " · READY" : " · IN PROGRESS"}
+            {score.complete ? " · Ready" : " · In progress"}
           </span>
-          <button type="button" className="btn" onClick={handleLoadExample}>
+          <button type="button" className="btn ghost" onClick={handleLoadExample}>
             Load example
           </button>
-          <button type="button" className="btn" onClick={handleClear}>
+          <button type="button" className="btn ghost" onClick={handleClear}>
             Clear all
           </button>
 
@@ -568,7 +578,7 @@ export default function App() {
             </button>
             {openMenu === "export" && (
               <div className="pop-menu" role="menu" aria-label="Export and backup">
-                <div className="menu-label" role="presentation">EXPORT</div>
+                <div className="menu-label" role="presentation">Export</div>
                 <button type="button" role="menuitem" className="menu-item" onClick={afterMenu(handleDownloadPdf)}>
                   <Icon name="file" size={16} />
                   <span className="mi-text">
@@ -612,7 +622,7 @@ export default function App() {
                   </span>
                 </button>
                 <hr className="menu-divider" />
-                <div className="menu-label" role="presentation">BACKUP</div>
+                <div className="menu-label" role="presentation">Backup</div>
                 <button type="button" role="menuitem" className="menu-item" onClick={afterMenu(handleSaveJson)}>
                   <Icon name="download" size={16} />
                   <span className="mi-text">
@@ -633,7 +643,8 @@ export default function App() {
                   </span>
                 </button>
                 <p className="menu-note">
-                  PDF EXPORT: A4 · 100% SCALE · MARGINS NONE · HEADERS/FOOTERS OFF
+                  PDF export: A4 · 100% scale · margins none · headers and footers
+                  off
                 </p>
               </div>
             )}
@@ -657,11 +668,10 @@ export default function App() {
             tabIndex={-1}
           />
         </div>
-        <div className="band-stripes" aria-hidden="true" />
       </header>
 
       <main
-        className={`app-main mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-2 ${
+        className={`app-main mx-auto grid w-full flex-1 grid-cols-1 ${
           mobilePane === "preview" ? "pane-preview" : "pane-edit"
         }`}
       >
@@ -703,7 +713,7 @@ export default function App() {
             resume={resume}
             onChange={(patch) => setResume({ ...resume, ...patch })}
           />
-          <div className="editor-pane ep-frame">
+          <div className="editor-pane no-print min-w-0 space-y-5">
             <SectionNav resume={resume} />
             <ResumeForm resume={resume} onChange={setResume} />
           </div>
@@ -720,8 +730,11 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="app-footer no-print py-3">
-        OPEN SOURCE · MIT · YOUR DATA NEVER LEAVES THIS BROWSER
+      <footer className="app-footer no-print">
+        <div className="app-footer-inner">
+          <span>CV Maker — free &amp; open-source resume builder</span>
+          <span>MIT License · Your data never leaves this browser</span>
+        </div>
       </footer>
 
       {savedTick > 0 && (

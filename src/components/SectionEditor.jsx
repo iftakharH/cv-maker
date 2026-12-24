@@ -56,12 +56,9 @@ export default function SectionEditor({
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <span
-          className="font-mono text-[10px] tracking-[0.08em]"
-          style={{ color: "var(--ink-faint)" }}
-        >
-          {entries.length} {entries.length === 1 ? "ENTRY" : "ENTRIES"}
-          {orderHint ? ` · ${orderHint.toUpperCase()}` : ""}
+        <span className="entry-count">
+          {entries.length} {entries.length === 1 ? "entry" : "entries"}
+          {orderHint ? ` · ${orderHint}` : ""}
         </span>
         <button
           type="button"
@@ -157,7 +154,7 @@ export default function SectionEditor({
                         onChange={(ev) =>
                           updateEntry(entry.id, field.name, ev.target.checked)
                         }
-                        className="h-4 w-4 accent-[#17181A]"
+                        className="h-4 w-4 accent-[#2451E0]"
                       />
                       <label
                         htmlFor={cid}

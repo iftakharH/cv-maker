@@ -68,11 +68,8 @@ export default function CustomSectionsEditor({ sections, onChange }) {
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <span
-          className="font-mono text-[10px] tracking-[0.08em]"
-          style={{ color: "var(--ink-faint)" }}
-        >
-          {sections.length} {sections.length === 1 ? "SECTION" : "SECTIONS"}
+        <span className="entry-count">
+          {sections.length} {sections.length === 1 ? "section" : "sections"}
         </span>
         <button
           type="button"

@@ -23,10 +23,11 @@ export default function KeywordMatcher({ resume, onChange }) {
   return (
     <section className="slip kw-slip">
       <div className="slip-head kw-head">
-        <h2 className="slip-title">JOB KEYWORD MATCH</h2>
+        <h2 className="slip-title">Job keyword match</h2>
         {total > 0 && (
           <span className="slip-score kw-score">
-            {found.length}/{total} FOUND
+            {found.length}/{total}
+            <em>found</em>
           </span>
         )}
       </div>
@@ -57,7 +58,7 @@ export default function KeywordMatcher({ resume, onChange }) {
 
             {missing.length > 0 && (
               <div className="kw-group">
-                <span className="kw-label">MISSING FROM YOUR RESUME</span>
+                <span className="kw-label">Missing from your resume</span>
                 <div className="kw-chips">
                   {missing.map((item) => (
                     <span key={item.term} className="kw-chip miss">
@@ -70,7 +71,7 @@ export default function KeywordMatcher({ resume, onChange }) {
 
             {found.length > 0 && (
               <div className="kw-group">
-                <span className="kw-label">FOUND IN YOUR RESUME</span>
+                <span className="kw-label">Found in your resume</span>
                 <div className="kw-chips">
                   {found.map((item) => (
                     <span key={item.term} className="kw-chip hit">

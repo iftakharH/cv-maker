@@ -107,19 +107,48 @@ export default function ResumePreview({ resume }) {
     parts.map(clean).filter(Boolean).join(separator);
 
   const paperRef = useRef(null);
+  const viewportRef = useRef(null);
   const [overflowPx, setOverflowPx] = useState(0);
+  const [paperHeight, setPaperHeight] = useState(1123);
+  const [fit, setFit] = useState({ scale: 1, offsetX: 0 });
 
+  /* True A4 sheet: measure content height for the fit check and the
+     wrapper height so the scaled preview never clips. */
   useEffect(() => {
     const el = paperRef.current;
     if (!el) return undefined;
     const A4_PX = (297 / 25.4) * 96;
     const measure = () => {
-      const over = Math.max(0, Math.round(el.offsetHeight - A4_PX));
+      const h = el.offsetHeight;
+      const over = Math.max(0, Math.round(h - A4_PX));
       setOverflowPx((prev) => (prev === over ? prev : over));
+      setPaperHeight((prev) => (prev === h ? prev : h));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  /* Scale the 210mm sheet down to fit the preview column, proportionally. */
+  useEffect(() => {
+    const wrap = viewportRef.current;
+    if (!wrap) return undefined;
+    const A4_W = (210 / 25.4) * 96;
+    const measure = () => {
+      const w = wrap.clientWidth;
+      if (!w) return;
+      const scale = Math.min(1, w / A4_W);
+      const offsetX = Math.max(0, (w - A4_W * scale) / 2);
+      setFit((prev) =>
+        Math.abs(prev.scale - scale) < 0.002 && Math.abs(prev.offsetX - offsetX) < 0.5
+          ? prev
+          : { scale, offsetX }
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(wrap);
     return () => observer.disconnect();
   }, []);
 
@@ -132,15 +161,25 @@ export default function ResumePreview({ resume }) {
         role="status"
         title="Live height check against one A4 page — matches the PDF export"
       >
+        <i aria-hidden="true" />
         {overflowPx > 0
-          ? `OVER ONE A4 PAGE BY ${overMm} MM — TRIM A BULLET OR TRY COMPACT`
-          : "FITS ONE A4 PAGE"}
+          ? `Over one A4 page by ${overMm} mm — trim a line or try Compact`
+          : "Fits one A4 page"}
       </div>
       <div
-        ref={paperRef}
-        className={`resume-paper tpl-${design.template} mx-auto w-full max-w-[210mm] min-h-[297mm] bg-white p-6 text-[13px] leading-relaxed sm:p-[15mm]`}
-        style={{ "--accent": design.accent }}
+        ref={viewportRef}
+        className="proof-viewport"
+        style={{ height: Math.ceil(paperHeight * fit.scale) }}
       >
+        <div
+          className="proof-scale"
+          style={{ transform: `translateX(${fit.offsetX}px) scale(${fit.scale})` }}
+        >
+          <div
+            ref={paperRef}
+            className={`resume-paper tpl-${design.template} mx-auto w-full max-w-[210mm] min-h-[297mm] bg-white p-6 text-[13px] leading-relaxed sm:p-[15mm]`}
+            style={{ "--accent": design.accent }}
+          >
       {isEmpty && (
         <p className="no-print mb-6 rounded-md border border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">
           Start filling in the form — your resume preview will appear here.
@@ -393,6 +432,8 @@ export default function ResumePreview({ resume }) {
          )}
         </div>
       ))}
+          </div>
+        </div>
       </div>
     </>
   );

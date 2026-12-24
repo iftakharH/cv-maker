@@ -9,57 +9,57 @@ const ACCENTS = [
 ];
 
 /**
- * Template and ink controls for the resume document.
- * Nine ATS-safe templates in two families — Standard and Europass —
- * plus the accent ink used by rules, names and section headers.
+ * Template and accent ink controls. Nine ATS-safe templates in two
+ * families — Standard and Europass — shown as compact living thumbnails.
  */
 export default function TemplatePicker({ design, onChange }) {
   const accentLocked = design.template === "europass";
   const accentName =
     ACCENTS.find((a) => a.value === design.accent)?.name || "Custom";
+  const active = TEMPLATES.find((t) => t.id === design.template) || TEMPLATES[0];
 
   return (
     <div className="tpl-picker no-print">
-      <div className="tpl-row">
-        <span className="tpl-label">TEMPLATE</span>
-        <div className="tpl-tabs" role="group" aria-label="Resume template">
-          {TEMPLATES.map((t) => {
-            const on = design.template === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => onChange({ template: t.id })}
-                aria-pressed={on}
-                title={
-                  t.id === "europass"
-                    ? "Europass structure — About You, Work Experience, Education and Training, Digital Skills, Language Skills. For institutional submissions, the official europass.europa.eu portal is the reference."
-                    : `${t.name} — ${t.blurb} (${(
-                        TEMPLATE_GROUPS.find((g) => g.id === t.group) || {}
-                      ).label || t.group})`
-                }
-                className={`tpl-tab ${on ? "on" : ""}`}
-              >
-                <span
-                  className={`tpl-spec f-${t.id}`}
-                  style={{ "--accent": design.accent }}
-                >
-                  <span className="s-name">Jane Doe</span>
-                  <span className="s-rule" />
-                  <span className="s-line" />
-                  <span className="s-line" />
-                </span>
-                <span className="t-name">
-                  {t.name}
-                  {t.group === "europass" && <em className="t-tag">EU</em>}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+      <div className="tpl-picker-head">
+        <span className="tpl-label">Template</span>
+        <span className="tpl-current">
+          {active.name} — {active.blurb}
+        </span>
       </div>
-      <div className="tpl-row">
-        <span className="tpl-label">ACCENT</span>
+      <div className="tpl-tabs" role="group" aria-label="Resume template">
+        {TEMPLATES.map((t) => {
+          const on = design.template === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => onChange({ template: t.id })}
+              aria-pressed={on}
+              title={
+                t.id === "europass"
+                  ? "Europass structure — About You, Work Experience, Education and Training, Digital Skills, Language Skills. For institutional submissions, the official europass.europa.eu portal is the reference."
+                  : `${t.name} — ${t.blurb} (${(
+                      TEMPLATE_GROUPS.find((g) => g.id === t.group) || {}
+                    ).label || t.group})`
+              }
+              className={`tpl-tab ${on ? "on" : ""}`}
+            >
+              <span
+                className={`tpl-thumb tpl-spec f-${t.id}`}
+                style={{ "--accent": design.accent }}
+              >
+                <span className="s-name">Jane Doe</span>
+                <span className="s-rule" />
+                <span className="s-line" />
+                <span className="s-line" />
+              </span>
+              <span className="t-name">{t.name}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="tpl-ink-row">
+        <span className="tpl-label">Accent ink</span>
         <div
           className={`swatches ${accentLocked ? "locked" : ""}`}
           role="radiogroup"
@@ -82,10 +82,10 @@ export default function TemplatePicker({ design, onChange }) {
               />
             );
           })}
-          <span className="tpl-label">
-            {accentLocked ? "EUROPASS STAYS BLACK" : accentName}
-          </span>
         </div>
+        <span className="tpl-ink-name">
+          {accentLocked ? "Europass prints in black" : accentName}
+        </span>
       </div>
       {accentLocked && (
         <p className="tpl-note">

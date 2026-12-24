@@ -4,9 +4,9 @@ Build a clean, single-column, ATS-parseable resume in minutes — entirely in yo
 
 ## Features
 
-- **Proof Sheet interface** — a paper-white print studio around the resume: ink rules, hairline borders, squared corners, press red / riso blue / marker yellow spot inks, mono docket labels, crop marks and ruler ticks around the live A4 proof
-- Landing page with a **live try-it demo** — type your name and job title and watch the proof update — scroll-reveal sections, a 9-template specimen grid and a one-click share button
-- Live side-by-side form and resume proof (stacked on mobile, with an **Edit / Preview toggle** bar on phones)
+- **Document-first interface** — a calm workspace where the resume is the hero: warm-white canvas, white cards with hairline borders, one type family and one ink-blue accent
+- Landing page with a **live demo window** — type your name and job title in the demo form and watch the resume sheet update — plus a gallery of the 9 templates rendered as real miniature resumes (click one to open the builder with that template selected) and a one-click share button
+- Live side-by-side form and true-A4 resume preview, scaled proportionally to match the printed page (stacked on mobile, with an **Edit / Preview toggle** bar on phones)
 - **Section navigator rail** — jump to any of the 11 plates and see completeness marks at a glance
 - **Next-step nudge** — the ATS checklist highlights one next best action with a "Go to section" jump, and celebrates the first time you reach 8/8 READY
 - **First-run welcome card** — start blank or load the one-page example; a SAVED tick confirms autosave as you type

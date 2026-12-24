@@ -2,9 +2,9 @@ import { atsScore } from "../utils/atsScore.js";
 import Icon from "./Icon.jsx";
 
 /**
- * The ATS inspection slip: live readiness with the shared score,
- * pass/todo marked by solid and hatched fills (drawn, not glyphs).
- * Highlights the single next best action with a jump button.
+ * ATS readiness panel: live score with the shared meter, a single
+ * next-best-step nudge that jumps to the right field, and a checklist
+ * marked with clean check squares.
  */
 export default function ATSChecklist({ resume, onGo }) {
   const hiddenSections = (resume.design || {}).hiddenSections || [];
@@ -14,23 +14,26 @@ export default function ATSChecklist({ resume, onGo }) {
   return (
     <section className="slip">
       <div className="slip-head">
-        <h2 className="slip-title">ATS READINESS</h2>
-        <span className="slip-score">
+        <h2 className="slip-title">ATS readiness</h2>
+        <span className={`slip-score ${complete ? "is-ready" : ""}`}>
           {passed}/{total}
+          <em>{complete ? "Ready" : "checks"}</em>
         </span>
       </div>
 
-      <div className="meter" style={{ marginTop: 12 }}>
+      <div className="meter" role="presentation">
         <i style={{ width: `${pct}%` }} />
       </div>
 
       {next && onGo && (
         <div className="nudge">
-          <span className="nudge-label">NEXT BEST STEP</span>
-          <p className="nudge-text">{next.text}</p>
+          <div className="nudge-copy">
+            <span className="nudge-label">Next best step</span>
+            <p className="nudge-text">{next.text}</p>
+          </div>
           <button
             type="button"
-            className="addbtn nudge-btn"
+            className="nudge-btn"
             onClick={() => onGo(next.section)}
           >
             Go to section
@@ -41,19 +44,20 @@ export default function ATSChecklist({ resume, onGo }) {
 
       <ul className="chk-list">
         {checks.map((check) => (
-          <li
-            key={check.text}
-            className={`chk ${check.ok ? "pass" : ""}`}
-          >
+          <li key={check.text} className={`chk ${check.ok ? "pass" : ""}`}>
             <span
-              className={`fx ${check.ok ? "fx-solid" : "fx-hatch"}`}
+              className={`chk-mark ${check.ok ? "on" : ""}`}
               aria-hidden="true"
-            />
+            >
+              {check.ok ? <Icon name="check" size={11} /> : null}
+            </span>
             <span>{check.text}</span>
           </li>
         ))}
         <li className="chk pass">
-          <span className="fx fx-solid" aria-hidden="true" />
+          <span className="chk-mark on" aria-hidden="true">
+            <Icon name="check" size={11} />
+          </span>
           <span>
             Single-column layout, standard fonts, standard section headers, no
             images or tables — enforced by every template
@@ -64,7 +68,7 @@ export default function ATSChecklist({ resume, onGo }) {
       <p className="slip-note">
         {complete
           ? "Ready to export — download the PDF, or copy the plain text when a form asks you to paste."
-          : "Fill the hatched items to raise your score. Templates and export stay ATS-safe either way."}
+          : "Complete the open items to raise your score. Templates and export stay ATS-safe either way."}
       </p>
     </section>
   );

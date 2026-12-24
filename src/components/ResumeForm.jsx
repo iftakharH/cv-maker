@@ -181,40 +181,29 @@ function Plate({ sectionKey, num, accent, title, hint, level, hidden, onToggleHi
   return (
     <section
       id={`plate-${sectionKey}`}
-      className={`plate ${level !== "empty" ? "has-data" : ""} ${hidden ? "is-hidden" : ""}`}
+      className={`plate ${hidden ? "is-hidden" : ""}`}
       data-accent={accent}
-      style={hidden ? { opacity: 0.65 } : undefined}
     >
       <div className="phead">
         <span className="pnum">{num}</span>
         <h2 className="ptitle">{title}</h2>
-        <button
-          type="button"
-          onClick={onToggleHidden}
-          className={`eyebtn no-print ${hidden ? "hidden-sec" : ""}`}
-          title={hidden ? "Section is hidden from the resume — click to show it" : "Show this section on the resume"}
-          aria-label={hidden ? `Show ${title} section on the resume` : `Hide ${title} section from the resume`}
-          aria-pressed={hidden}
-        >
-          <Icon name="eyeOpen" className="eye-open" size={14} />
-          <Icon name="eyeClosed" className="eye-closed" size={14} />
-        </button>
         <span className="pstate">
-          <span
-            key={level}
-            className={`stamp ${level === "complete" ? "complete just" : level === "partial" ? "partial" : ""}`}
+          {level !== "empty" && (
+            <span key={level} className={`stamp ${level} just`}>
+              {level === "complete" ? "Complete" : "In progress"}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={onToggleHidden}
+            className={`eyebtn no-print ${hidden ? "hidden-sec" : ""}`}
+            title={hidden ? "Section is hidden from the resume — click to show it" : "Show this section on the resume"}
+            aria-label={hidden ? `Show ${title} section on the resume` : `Hide ${title} section from the resume`}
+            aria-pressed={hidden}
           >
-            {level.toUpperCase()}
-          </span>
-          <span
-            className={`fx ${
-              level === "complete"
-                ? "fx-solid"
-                : level === "partial"
-                  ? "fx-hatch"
-                  : "fx-dot"
-            }`}
-          />
+            <Icon name="eyeOpen" className="eye-open" size={15} />
+            <Icon name="eyeClosed" className="eye-closed" size={15} />
+          </button>
         </span>
       </div>
       {hint && <p className="phint">{hint}</p>}
