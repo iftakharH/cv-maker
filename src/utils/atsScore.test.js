@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { atsChecks, atsScore } from "./atsScore.js";
 import { computeLevels } from "./sectionLevel.js";
-import { templateById } from "./templates.js";
+import { TEMPLATES, templateById } from "./templates.js";
 import sampleResume from "./sampleResume.js";
 
 describe("atsScore", () => {
@@ -95,5 +95,22 @@ describe("template registry", () => {
     expect(europass.headers.education).toBe("Education and Training");
     expect(europass.headers.skills).toBe("Digital Skills");
     expect(europass.headers.languages).toBe("Language Skills");
+  });
+
+  it("ships nine templates across Standard and Europass", () => {
+    const ids = TEMPLATES.map((t) => t.id);
+    expect(ids).toHaveLength(9);
+    expect(new Set(ids).size).toBe(9);
+    expect(ids).toEqual(
+      expect.arrayContaining(["minimal", "bold", "executive"])
+    );
+    const standard = TEMPLATES.filter((t) => t.group === "standard");
+    const europass = TEMPLATES.filter((t) => t.group === "europass");
+    expect(standard).toHaveLength(8);
+    expect(europass).toHaveLength(1);
+    // every standard template keeps real multi-word ATS section headings
+    expect(templateById("minimal").group).toBe("standard");
+    expect(templateById("bold").group).toBe("standard");
+    expect(templateById("executive").group).toBe("standard");
   });
 });

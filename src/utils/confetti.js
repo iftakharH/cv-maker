@@ -1,4 +1,4 @@
-const COLORS = ["#2743E3", "#FF5A3C", "#FFC93C", "#0A7A3D", "#111111"];
+const COLORS = ["#E5352B", "#2447E0", "#FFD23F", "#0A7A3D", "#121212"];
 
 /**
  * Zero-dependency confetti: colored paper squares fall from the top

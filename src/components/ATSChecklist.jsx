@@ -39,7 +39,7 @@ export default function ATSChecklist({ resume, onGo }) {
         </div>
       )}
 
-      <ul className="chk-list" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      <ul className="chk-list">
         {checks.map((check) => (
           <li
             key={check.text}

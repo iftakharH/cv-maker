@@ -22,9 +22,9 @@ Used during job application sprints; resumes are uploaded to ATS web forms or em
 
 ## Capabilities and Constraints
 
-- Landing page (hero, marquee, how-it-works, templates, ATS rationale, FAQ) → builder.
+- Landing page (hero with live A4 proof, ink tape marquee, how-it-works, 9-template specimen grid, ATS rationale, FAQ index, closing band) → builder. Visual language is the Proof Sheet print studio (paper-white ground, ink rules and hairlines, squared corners, press red / riso blue / marker yellow spot inks, mono docket labels, crop marks and ruler ticks); the resume document itself stays plain standard-font stationery.
 - Sections: Contact, Summary, Work Experience, Projects, Volunteer Experience, Education, Skills, Languages, Certifications, Awards & Honors, plus user-defined custom sections; every section has a show/hide toggle respected by preview and every export.
-- Six templates in two families — Standard (Classic, Modern, Elegant, Compact, LaTeX with Computer Modern) and Europass (Personal Information, About You, Work Experience, Education and Training, Digital Skills, Language Skills with the five-skill CEFR self-assessment grid A1–C2; date-first entries; MM/YYYY dates converted automatically).
+- Nine templates in two families — Standard (Classic, Minimal, Modern, Bold, Elegant, Executive, Compact, LaTeX with Computer Modern) and Europass (Personal Information, About You, Work Experience, Education and Training, Digital Skills, Language Skills with the five-skill CEFR self-assessment grid A1–C2; date-first entries; MM/YYYY dates converted automatically). The example resume fits one A4 page in every template.
 - Job keyword matcher: paste a job description, extract key terms client-side and flag which are missing from the resume (stored per profile, never exported).
 - Multiple resume profiles (create from current, rename, delete, switch).
 - Repeatable entries with add / remove / duplicate / reorder; comma-tag skills; example resume (common English names, one A4 page).

@@ -167,17 +167,19 @@ export default function ResumePreview({ resume }) {
           </>
         )
       ) : (
-        <>
-          {name && <h1 className="resume-name text-[26px] font-bold leading-tight">{name}</h1>}
-          {jobTitle && (
-            <p className="resume-jobtitle mt-0.5 text-[15px] font-semibold">{jobTitle}</p>
-          )}
-          {contactParts.length > 0 && (
-            <p className="resume-contact mt-1 text-[12px]">
-              {contactParts.join("  •  ")}
-            </p>
-          )}
-        </>
+        (name || jobTitle || contactParts.length > 0) && (
+          <div className="resume-head">
+            {name && <h1 className="resume-name text-[26px] font-bold leading-tight">{name}</h1>}
+            {jobTitle && (
+              <p className="resume-jobtitle mt-0.5 text-[15px] font-semibold">{jobTitle}</p>
+            )}
+            {contactParts.length > 0 && (
+              <p className="resume-contact mt-1 text-[12px]">
+                {contactParts.join("  •  ")}
+              </p>
+            )}
+          </div>
+        )
       )}
 
       {summary && (

@@ -9,62 +9,56 @@ const ACCENTS = [
 ];
 
 /**
- * Template and accent controls for the resume document.
- * Two families: Standard templates and the Europass structure.
- * Every template stays ATS-safe: single column, standard fonts.
+ * Template and ink controls for the resume document.
+ * Nine ATS-safe templates in two families — Standard and Europass —
+ * plus the accent ink used by rules, names and section headers.
  */
 export default function TemplatePicker({ design, onChange }) {
   const accentLocked = design.template === "europass";
+  const accentName =
+    ACCENTS.find((a) => a.value === design.accent)?.name || "Custom";
 
   return (
     <div className="tpl-picker no-print">
-      <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-3">
+      <div className="tpl-row">
         <span className="tpl-label">TEMPLATE</span>
-        <div className="tpl-group">
-          {TEMPLATE_GROUPS.map((group) => {
-            const groupTemplates = TEMPLATES.filter((t) => t.group === group.id);
-            if (groupTemplates.length === 0) return null;
+        <div className="tpl-tabs" role="group" aria-label="Resume template">
+          {TEMPLATES.map((t) => {
+            const on = design.template === t.id;
             return (
-              <div key={group.id} className="tpl-group">
-                {group.id === "europass" && (
-                  <span className="tpl-label" style={{ marginRight: 2 }}>
-                    {group.label.toUpperCase()} →
-                  </span>
-                )}
-                {groupTemplates.map((t) => {
-                  const on = design.template === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => onChange({ template: t.id })}
-                      aria-pressed={on}
-                      title={
-                        t.id === "europass"
-                          ? "Europass structure — About You, Work Experience, Education and Training, Digital Skills, Language Skills. For institutional submissions, the official europass.europa.eu portal is the reference."
-                          : t.blurb
-                      }
-                      className={`tpl-tab ${on ? "on" : ""}`}
-                    >
-                      <span
-                        className={`tpl-spec f-${t.id}`}
-                        style={{ "--accent": design.accent }}
-                      >
-                        <span className="s-name">Jane Doe</span>
-                        <span className="s-rule" />
-                        <span className="s-line" />
-                        <span className="s-line" />
-                      </span>
-                      <span className="t-name">{t.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => onChange({ template: t.id })}
+                aria-pressed={on}
+                title={
+                  t.id === "europass"
+                    ? "Europass structure — About You, Work Experience, Education and Training, Digital Skills, Language Skills. For institutional submissions, the official europass.europa.eu portal is the reference."
+                    : `${t.name} — ${t.blurb} (${(
+                        TEMPLATE_GROUPS.find((g) => g.id === t.group) || {}
+                      ).label || t.group})`
+                }
+                className={`tpl-tab ${on ? "on" : ""}`}
+              >
+                <span
+                  className={`tpl-spec f-${t.id}`}
+                  style={{ "--accent": design.accent }}
+                >
+                  <span className="s-name">Jane Doe</span>
+                  <span className="s-rule" />
+                  <span className="s-line" />
+                  <span className="s-line" />
+                </span>
+                <span className="t-name">
+                  {t.name}
+                  {t.group === "europass" && <em className="t-tag">EU</em>}
+                </span>
+              </button>
             );
           })}
         </div>
       </div>
-      <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="tpl-row">
         <span className="tpl-label">ACCENT</span>
         <div
           className={`swatches ${accentLocked ? "locked" : ""}`}
@@ -89,9 +83,7 @@ export default function TemplatePicker({ design, onChange }) {
             );
           })}
           <span className="tpl-label">
-            {accentLocked
-              ? "EUROPASS STAYS BLACK"
-              : ACCENTS.find((a) => a.value === design.accent)?.name || "Custom"}
+            {accentLocked ? "EUROPASS STAYS BLACK" : accentName}
           </span>
         </div>
       </div>

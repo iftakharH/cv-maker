@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { TEMPLATES } from "../utils/templates.js";
 
 function DemoSheet({ name, role }) {
   const displayName = name.trim() || "Jane Doe";
@@ -12,16 +13,28 @@ function DemoSheet({ name, role }) {
       <div key={displayRole} className="jt lp-sheet-role">
         {displayRole}
       </div>
-      <div className="ct">San Francisco, CA • +1 415 555 0199 • jane.doe@email.com</div>
+      <div className="ct">
+        San Francisco, CA • +1 415 555 0199 • jane.doe@email.com • janedoe.design
+      </div>
       <div className="sh">SUMMARY</div>
-      <p className="tx">Product designer with 7 years shipping data-heavy B2B tools; led the design system adopted by 40+ engineers.</p>
+      <p className="tx">
+        Product designer with 7 years shipping data-heavy B2B tools; led the design
+        system adopted by 40+ engineers.
+      </p>
       <div className="sh">WORK EXPERIENCE</div>
       <div className="jr">
         <b>Senior Product Designer — Acme Corp</b>
-        <div className="m">San Francisco | Mar 2022 – Present</div>
+        <div className="m">San Francisco, CA | Mar 2022 – Present</div>
         <ul>
           <li>Redesigned the analytics suite; weekly usage up 34%.</li>
           <li>Built the company design system used by 40+ engineers.</li>
+        </ul>
+      </div>
+      <div className="jr">
+        <b>Product Designer — Brightline Studio</b>
+        <div className="m">Oakland, CA | Jun 2019 – Feb 2022</div>
+        <ul>
+          <li>Shipped an onboarding flow now completing at 81%.</li>
         </ul>
       </div>
       <div className="sh">EDUCATION</div>
@@ -30,26 +43,17 @@ function DemoSheet({ name, role }) {
         <div className="m">Ann Arbor, MI | 2015 – 2019</div>
       </div>
       <div className="sh">SKILLS</div>
-      <p className="tx">Figma, Design Systems, Prototyping, User Research, HTML/CSS, Accessibility</p>
+      <p className="tx">Figma, Design Systems, Prototyping, User Research, HTML/CSS</p>
       <div className="sh">LANGUAGES</div>
       <p className="tx">English — Native, Spanish — Professional (C1)</p>
     </div>
   );
 }
 
-const TEMPLATES = [
-  { id: 0, name: "Classic", desc: "The timeless standard — bold headers, clean rules.", color: "#2743E3" },
-  { id: 1, name: "Modern", desc: "Accent-tinted name and section headers.", color: "#FF5A3C" },
-  { id: 2, name: "Elegant", desc: "Serif, letterspaced caps — refined and formal.", color: "#FFC93C" },
-  { id: 3, name: "Compact", desc: "Dense spacing for senior, long careers.", color: "#0A7A3D" },
-  { id: 4, name: "LaTeX", desc: "Computer Modern academic look, straight out of a paper.", color: "#7C3AED" },
-  { id: 5, name: "Europass", desc: "The EU-standard structure, for Europass portals.", color: "#111111" },
-];
-
 const FAQS = [
   [
     "Is it really free?",
-    "Yes — MIT-licensed open source. No accounts, no premium tier, no watermark, nothing to pay. The PDF, LaTeX, HTML and text files are all yours the moment you click.",
+    "Yes — MIT-licensed open source. No accounts, no premium tier, no watermark, nothing to pay. The PDF, Word, LaTeX, HTML and text files are all yours the moment you click.",
   ],
   [
     "Where does my data go?",
@@ -60,17 +64,29 @@ const FAQS = [
     "That's the point of the app: single-column layout, standard fonts, recognised section headers, plain bullets and exact print margins. For forms that ask you to paste, Export → Copy as plain text gives you clean text — and the Job Keyword Match card compares your resume with any job posting and flags the terms you are missing.",
   ],
   [
-    "Can I get a LaTeX file?",
-    "Yes — Export → LaTeX source (.tex) gives compilable LaTeX for pdflatex, separate from the LaTeX-look template. There is also a standalone .html and a .txt.",
+    "Which resume template should I pick?",
+    "Classic and Minimal are safe defaults for any sector. Modern, Bold and Executive add a stronger visual voice; Compact fits long careers on one page; LaTeX suits research and academia; Europass follows the EU-standard structure for public-sector and institutional applications. Switch any time — your content stays put.",
+  ],
+  [
+    "Can I get a LaTeX or Word file?",
+    "Yes. Export → Word document (.docx) opens in Word, Google Docs or Pages. Export → LaTeX source (.tex) gives compilable LaTeX for pdflatex, separate from the LaTeX-look template. There is also a standalone .html and a .txt.",
   ],
   [
     "How is this different from paid resume builders?",
     "No paywall right before the download, no account wall, no “upgrade to remove the watermark”. Everything runs in your browser and the whole codebase is open for anyone to read, fork or self-host.",
   ],
-  [
-    "Does it work for my sector?",
-    "Templates and sections cover every field: 11 section types from projects to publications, custom sections for anything else, and Europass for EU public-sector applications.",
-  ],
+];
+
+const RIBBON = [
+  "FREE",
+  "NO SIGNUP",
+  "NO WATERMARK",
+  "ATS-SAFE",
+  "OPEN SOURCE",
+  "9 TEMPLATES",
+  "EUROPASS READY",
+  "LATEX EXPORT",
+  "NO PAYWALL",
 ];
 
 export default function Landing({ onEnter }) {
@@ -123,8 +139,12 @@ export default function Landing({ onEnter }) {
     <div className="lp">
       <nav className="lp-nav">
         <button type="button" className="wordmark" onClick={onEnter}>
-          CV <i>Maker</i>
+          <span className="wordmark-mark" aria-hidden="true">
+            CV
+          </span>
+          <span className="wordmark-text">CV Maker</span>
         </button>
+        <span className="wordmark-tag">RESUME WORKS</span>
         <a href="#lp-how">How it works</a>
         <a href="#lp-templates">Templates</a>
         <a href="#lp-ats">Why it works</a>
@@ -132,39 +152,50 @@ export default function Landing({ onEnter }) {
         <span className="flex-1" />
         <button type="button" className="btn" onClick={onEnter}>
           Open the builder
+          <span aria-hidden="true">→</span>
         </button>
       </nav>
 
       <main>
         <section className="lp-hero">
           <div className="lp-left">
+            <span className="lp-eyebrow">PRINT-READY · PARSER-PROOF · FREE</span>
             <h1 className="lp-h1">
-              Resumes that <span className="u">robots</span> <span className="blue">love.</span>
+              A resume that reads right — <em>on paper</em> and to robots.
             </h1>
             <p className="lp-sub">
-              Fill 11 smart sections, pick one of six ATS-safe templates, and hit
-              download. Free, open-source, no account — your resume never leaves
-              your browser.
-            </p>
-            <p className="lp-note">
-              No watermark. No paywall right before the download. Nothing to cancel.
+              Fill 11 numbered plates, watch the A4 proof update live, and export
+              through an exact-margin print sheet. No signup, no watermark —
+              everything stays in your browser.
             </p>
             <div className="lp-ctas">
               <button type="button" className="btn primary" onClick={onEnter}>
                 Build my resume — free
+                <span aria-hidden="true">→</span>
               </button>
               <a className="btn" href="#lp-templates">
-                See the templates
+                Browse the 9 templates
               </a>
             </div>
-            <div className="lp-trust">
-              <span className="lp-chip">No signup</span>
-              <span className="lp-chip">Autosaves locally</span>
-              <span className="lp-chip">PDF · DOCX · LaTeX · HTML · TXT</span>
-              <span className="lp-chip">Live ATS checklist</span>
+            <p className="lp-note">
+              No watermark · No paywall before the download · Nothing to cancel
+            </p>
+            <div className="lp-stats">
+              <span>
+                <b>9</b> TEMPLATES
+              </span>
+              <span>
+                <b>11</b> SECTIONS
+              </span>
+              <span>
+                <b>6</b> EXPORT FORMATS
+              </span>
+              <span>
+                <b>0</b> SIGNUPS
+              </span>
             </div>
             <div className="lp-try">
-              <span className="lp-try-label">TRY IT — TYPE AND WATCH THE CV</span>
+              <span className="lp-try-label">TRY IT — TYPE AND WATCH THE PROOF</span>
               <div className="lp-try-fields">
                 <input
                   type="text"
@@ -185,15 +216,31 @@ export default function Landing({ onEnter }) {
           </div>
 
           <div className="lp-stage">
-            <div className="lp-block lp-b2" />
-            <div className="lp-block lp-b1" />
-            <span className="lp-badge">100%<br />PRIVATE</span>
+            <div className="lp-table" aria-hidden="true" />
+            <span className="lp-cross lp-cross-1" aria-hidden="true" />
+            <span className="lp-cross lp-cross-2" aria-hidden="true" />
+            <span className="lp-tag blue lp-tag-live">LIVE PROOF</span>
+            <span className="lp-tag ink lp-tag-sheet">SHEET 1 OF 1 · A4</span>
             <div className="lp-sheetwrap">
+              <div className="lp-ruler" aria-hidden="true">
+                {Array.from({ length: 41 }).map((_, i) => (
+                  <i key={i} />
+                ))}
+              </div>
               <DemoSheet name={demoName} role={demoRole} />
-            </div>
-            <div className="lp-stickers">
-              <span className="lp-sticker">ATS 8/8 ✓</span>
-              <span className="lp-sticker g">PDF READY</span>
+              <span className="lp-crop tl" aria-hidden="true" />
+              <span className="lp-crop tr" aria-hidden="true" />
+              <span className="lp-crop bl" aria-hidden="true" />
+              <span className="lp-crop br" aria-hidden="true" />
+              <div className="lp-stamp" aria-hidden="true">
+                <b>ATS 8/8</b>
+                <small>VERIFIED</small>
+              </div>
+              <div className="lp-proofnote">
+                <b>MARGINS 15 MM</b> · BAKED INTO THE SHEET
+                <br />
+                <b>FONTS</b> ARIAL / GEORGIA / COMPUTER MODERN
+              </div>
             </div>
           </div>
         </section>
@@ -201,12 +248,13 @@ export default function Landing({ onEnter }) {
         <div className="lp-ribbon" aria-hidden="true">
           <div className="track">
             {Array.from({ length: 2 }).map((_, i) => (
-              <span key={i} style={{ display: "inline-flex", gap: 34 }}>
-                <span>FREE</span><span>•</span><span>NO SIGNUP</span><span>•</span>
-                <span>NO WATERMARK</span><span>•</span><span>ATS-SAFE</span><span>•</span>
-                <span>OPEN SOURCE</span><span>•</span><span>6 TEMPLATES</span><span>•</span>
-                <span>EUROPASS READY</span><span>•</span><span>LATEX EXPORT</span><span>•</span>
-                <span>NO PAYWALL</span><span>•</span>
+              <span key={i} className="lp-ribbon-set">
+                {RIBBON.map((item) => (
+                  <span key={item} className="lp-ribbon-item">
+                    <span>{item}</span>
+                    <i>◆</i>
+                  </span>
+                ))}
               </span>
             ))}
           </div>
@@ -218,13 +266,13 @@ export default function Landing({ onEnter }) {
             Three steps, <span className="h2-mark">one sitting.</span>
           </h2>
           <p className="lp-lead">
-            No tutorials, no templates to fight. Fill, pick, export — most people
-            finish in under 20 minutes, with the checklist and live preview keeping
+            No tutorials, no templates to fight. Fill, pick, print — most people
+            finish in under 20 minutes, with the checklist and live proof keeping
             them moving.
           </p>
           <div className="lp-steps">
             <div className="lp-step">
-              <span className="n">1</span>
+              <span className="n">01</span>
               <h3>Fill the numbered plates</h3>
               <p>
                 Contact, summary, experience, projects, education, languages and
@@ -232,15 +280,15 @@ export default function Landing({ onEnter }) {
               </p>
             </div>
             <div className="lp-step">
-              <span className="n">2</span>
+              <span className="n">02</span>
               <h3>Pick a template</h3>
               <p>
-                Six ATS-safe designs from Classic to Europass, with an accent
-                color to match. The preview updates as you type.
+                Nine ATS-safe designs from Minimal to Europass, with an accent
+                color to match. The proof updates as you type.
               </p>
             </div>
             <div className="lp-step">
-              <span className="n">3</span>
+              <span className="n">03</span>
               <h3>Export and apply</h3>
               <p>
                 PDF with exact A4 margins, a live one-page height check, plus
@@ -253,21 +301,34 @@ export default function Landing({ onEnter }) {
         <section className="lp-section reveal" id="lp-templates">
           <span className="lp-kicker">TEMPLATES</span>
           <h2 className="lp-h2">
-            Six templates. <span className="h2-blue">Every audience.</span>
+            Nine templates. <span className="h2-blue">Every audience.</span>
           </h2>
           <p className="lp-lead">
-            Standard templates for every sector, a faithful Europass structure
-            for EU-standard applications, and a LaTeX look for academia — all
-            single-column and ATS-parseable, with an accent color picker.
+            From airy Minimal and stately Executive to heavy Bold — plus the
+            faithful Europass structure for EU applications and a LaTeX look for
+            academia. All single-column and ATS-parseable, with an accent color
+            picker.
           </p>
           <div className="lp-tgrid">
             {TEMPLATES.map((t) => (
               <div key={t.id} className="lp-tcard">
-                <div className="nm">{t.name}</div>
-                <p className="desc">{t.desc}</p>
-                <div className="bar" style={{ background: t.color }} />
-                <div className="ln" />
-                <div className="ln" style={{ width: "62%" }} />
+                <div
+                  className={`tpl-spec f-${t.id} lp-tcard-spec`}
+                  style={{ "--accent": t.tone }}
+                  aria-hidden="true"
+                >
+                  <span className="s-name">Jane Doe</span>
+                  <span className="s-rule" />
+                  <span className="s-line" />
+                  <span className="s-line" />
+                </div>
+                <div className="lp-tcard-row">
+                  <span className="nm">{t.name}</span>
+                  <span className="lp-tcard-group">
+                    {t.group === "europass" ? "EUROPASS" : "STANDARD"}
+                  </span>
+                </div>
+                <p className="desc">{t.blurb}</p>
               </div>
             ))}
           </div>
@@ -283,7 +344,7 @@ export default function Landing({ onEnter }) {
             template here is engineered to be parsed cleanly.
           </p>
           <div className="lp-steps">
-            <div className="lp-step">
+            <div className="lp-step tick">
               <span className="n">✓</span>
               <h3>Single column, always</h3>
               <p>
@@ -291,15 +352,15 @@ export default function Landing({ onEnter }) {
                 parsers misread the most.
               </p>
             </div>
-            <div className="lp-step">
+            <div className="lp-step tick">
               <span className="n">✓</span>
               <h3>Standard fonts and headers</h3>
               <p>
-                Arial and Georgia only, with section names ATS recognises —
-                enforced by the templates, not by your discipline.
+                Arial, Georgia and Computer Modern only, with section names ATS
+                recognizes — enforced by the templates, not by your discipline.
               </p>
             </div>
-            <div className="lp-step">
+            <div className="lp-step tick">
               <span className="n">✓</span>
               <h3>Plain-text export</h3>
               <p>
@@ -352,9 +413,9 @@ export default function Landing({ onEnter }) {
               Your next resume is <span className="h2-final">20 minutes away.</span>
             </h2>
             <p>
-              Start blank or load the example — the numbered sections, live ATS
-              checklist and exact-margin export do the rest. No account, no
-              watermark, no “upgrade to download”.
+              Start blank or load the example — the numbered plates, live ATS
+              checklist, nine ATS-safe templates and exact-margin export do the
+              rest. No account, no watermark, no “upgrade to download”.
             </p>
             <div className="lp-ctas">
               <button type="button" className="btn sun" onClick={onEnter}>
@@ -375,7 +436,9 @@ export default function Landing({ onEnter }) {
       <footer className="lp-footer">
         <span>CV Maker — free &amp; open-source resume builder</span>
         <span className="flex-1" />
-        <span className="mono">MIT LICENSE · DATA STAYS IN YOUR BROWSER · BUILT FOR EVERY SECTOR</span>
+        <span className="mono">
+          MIT LICENSE · DATA STAYS IN YOUR BROWSER · BUILT FOR EVERY SECTOR
+        </span>
       </footer>
     </div>
   );

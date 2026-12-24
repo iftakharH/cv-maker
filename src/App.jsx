@@ -479,7 +479,11 @@ export default function App() {
             onClick={() => setView("landing")}
             title="Back to the landing page"
           >
-            CV <i>Maker</i>
+            <span className="wordmark-mark" aria-hidden="true">
+              CV
+            </span>
+            <span className="wordmark-text">CV Maker</span>
+            <span className="wordmark-tag">RESUME WORKS</span>
           </button>
 
           <div className="menu-wrap">

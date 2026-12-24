@@ -4,6 +4,7 @@
  * - group "standard": universal CV conventions
  * - group "europass": the Europass structure (Curriculum Vitae title,
  *   Personal Information block, date-first entries, official section names)
+ * `tone` is a UI-only accent colour used by the landing specimen cards.
  */
 export const TEMPLATE_GROUPS = [
   { id: "standard", label: "Standard" },
@@ -17,6 +18,15 @@ export const TEMPLATES = [
     name: "Classic",
     blurb: "The timeless standard",
     accentRoles: ["rule"],
+    tone: "#121212",
+  },
+  {
+    id: "minimal",
+    group: "standard",
+    name: "Minimal",
+    blurb: "Airy spacing, hairline rules",
+    accentRoles: ["rule"],
+    tone: "#77756e",
   },
   {
     id: "modern",
@@ -24,6 +34,15 @@ export const TEMPLATES = [
     name: "Modern",
     blurb: "Accent name and headers",
     accentRoles: ["name", "headers"],
+    tone: "#2447e0",
+  },
+  {
+    id: "bold",
+    group: "standard",
+    name: "Bold",
+    blurb: "Heavy headline, thick accent rules",
+    accentRoles: ["rule", "headers"],
+    tone: "#e5352b",
   },
   {
     id: "elegant",
@@ -31,6 +50,15 @@ export const TEMPLATES = [
     name: "Elegant",
     blurb: "Serif, letterspaced caps",
     accentRoles: ["rule"],
+    tone: "#7b1e1e",
+  },
+  {
+    id: "executive",
+    group: "standard",
+    name: "Executive",
+    blurb: "Centered serif, formal and stately",
+    accentRoles: ["rule"],
+    tone: "#1f3a5f",
   },
   {
     id: "compact",
@@ -38,6 +66,7 @@ export const TEMPLATES = [
     name: "Compact",
     blurb: "Dense, senior-level",
     accentRoles: ["rule"],
+    tone: "#1e4d3b",
   },
   {
     id: "latex",
@@ -45,6 +74,7 @@ export const TEMPLATES = [
     name: "LaTeX",
     blurb: "Computer Modern academic look",
     accentRoles: ["rule"],
+    tone: "#121212",
   },
   {
     id: "europass",
@@ -53,6 +83,7 @@ export const TEMPLATES = [
     blurb: "EU-standard structure",
     accentRoles: [],
     entryLayout: "europass",
+    tone: "#121212",
     headers: {
       summary: "About You",
       experience: "Work Experience",
